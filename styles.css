@@ -75,3 +75,16 @@ body{background:#fff;color:var(--ink)}
 @media(max-width:760px){.header-inner{min-height:82px}.brand img{width:78px;height:60px}.brand-name b{font-size:11px}.brand-name small{font-size:10px}.brand-name em{font-size:6px}.hero{height:390px}.hero-building{inset:0;background-position:58% center}.hero:after{background:linear-gradient(90deg,rgba(2,39,87,.98),rgba(3,67,135,.88) 58%,rgba(4,79,148,.28)),linear-gradient(0deg,rgba(1,34,76,.35),transparent 48%)}.hero-blue{clip-path:none;background:linear-gradient(90deg,#063a79aa,transparent)}.hero-copy{max-width:95%}.hero h1{font-size:clamp(37px,9vw,48px)}.hero-copy p{font-size:13px}.quick-links a{min-height:78px;padding:12px}.section{padding:52px 0}.section-heading h2{font-size:22px}.services-area .section{padding:52px 0}.service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.service-card{min-height:218px;padding:17px 14px 13px;border-radius:15px}.service-card>b{font-size:12px}.service-card p{font-size:9px;min-height:47px}.card-icon{width:43px;height:43px;font-size:22px}.detail-hero{padding:20px;border-radius:16px}.detail-hero h2{font-size:17px}.detail-layout{grid-template-columns:1fr}.detail-info,.application-form{padding:18px}.brand-transition p{font-size:14px}}
 @media(max-width:390px){.service-grid{gap:8px}.service-card{min-height:228px;padding:15px 11px}.service-card>b{font-size:11px}.service-card p{font-size:9px}.brand img{width:66px}.brand-name b{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+
+/* Service detail behaves as its own page/folder view */
+body.service-open #home > .hero,
+body.service-open #home > .quick-links,
+body.service-open #home > #about,
+body.service-open #home > #services,
+body.service-open #home > #news,
+body.service-open #home > #reports,
+body.service-open #home > #contact,
+body.service-open footer{display:none!important}
+body.service-open #home > #serviceDetail:not([hidden]){display:block;min-height:calc(100vh - 110px);padding-top:34px}
+body.service-open .site-header{position:sticky;top:0;z-index:50}
