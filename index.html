@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>የእነዋሪ ከተማ አስተዳደር | ከንቲባ ቢሮ</title>
+<style>
+:root{--blue:#0756a8;--deep:#003b80;--sky:#1688db;--gold:#f5bd00;--ink:#073d80;--pale:#f3f8ff;--line:#c9ddf4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f4f8fd;color:var(--ink);font-family:"Noto Sans Ethiopic","Abyssinica SIL","Nyala",Arial,sans-serif}
+a{color:inherit;text-decoration:none}.topbar{height:37px;background:linear-gradient(90deg,#00448f,#0876c8);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 3%;font-size:12px;font-weight:700;gap:12px}.top-left,.top-right{display:flex;align-items:center;gap:17px;flex-wrap:wrap}.topbar .sep{opacity:.7}.social{display:flex;gap:9px}.social span{width:23px;height:23px;border-radius:50%;background:#fff;color:#0756a8;display:grid;place-items:center;font:bold 12px Arial}
+header{background:#fff;display:flex;align-items:center;gap:22px;padding:10px 3.8%;min-height:90px;border-bottom:4px solid #e9f3ff;position:relative;z-index:5}.brand{display:flex;align-items:center;gap:20px;min-width:47%;}.brand img{width:175px;height:86px;object-fit:contain}.brand-rule{height:62px;width:2px;background:var(--gold)}.brand-title{font-size:21px;font-weight:900;line-height:1.35;color:#0756a8}.brand-title small{display:block;font:700 16px Arial,sans-serif;margin-top:3px}
+nav{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex:1}nav a{font-size:14px;font-weight:900;padding:14px 13px;border-radius:26px;white-space:nowrap}nav a:hover,nav a.active{background:linear-gradient(135deg,#168ee0,#0056a8);color:white;box-shadow:0 4px 10px #9bbfe0}.search{font-size:23px;font-weight:bold;padding:8px;color:#0756a8}.menu-toggle{display:none;border:0;background:#0756a8;color:white;border-radius:9px;padding:9px 13px;font-size:21px}
+.hero{height:290px;position:relative;overflow:hidden;background:linear-gradient(110deg,#0053a8,#078cdb 55%,#fff 55%);border-bottom:5px solid var(--gold)}.hero:before{content:"";position:absolute;inset:0 0 0 35%;background:linear-gradient(90deg,transparent,#fff0),url("assets/hero-building.jpg") center/cover no-repeat;clip-path:polygon(8% 0,100% 0,100% 100%,12% 100%,0 72%,0 28%)}.hero:after{content:"";position:absolute;left:-4%;bottom:-80px;width:49%;height:170px;border-top:10px solid var(--gold);border-radius:50%;transform:rotate(8deg);pointer-events:none}.hero-copy{position:relative;z-index:2;color:white;padding:48px 3.5%;width:43%;text-shadow:0 2px 3px #003b80}.hero h1{font-size:35px;line-height:1.35;margin:0 0 8px;font-weight:1000}.hero h1 em{font-style:normal;color:#ffce16}.hero p{font-size:19px;font-weight:800;line-height:1.5;margin:0 0 14px}.gold-btn{display:inline-block;border:0;border-radius:24px;background:linear-gradient(#ffdb39,#f4b900);color:#083c7d;font-weight:900;padding:11px 23px;cursor:pointer;box-shadow:0 3px 8px #003b8050}.slider-arrow{position:absolute;z-index:3;top:48%;border:2px solid white;background:#004c9ccc;color:white;width:43px;height:43px;border-radius:50%;font-size:26px;cursor:pointer}.slider-arrow.left{left:30.5%}.slider-arrow.right{right:2%}.dots{position:absolute;z-index:3;bottom:10px;left:50%;display:flex;gap:12px}.dots i{width:12px;height:12px;border-radius:50%;background:#7ba9d5}.dots i:first-child{background:#005bb3}
+.services{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;padding:10px 1% 12px;background:#f7faff}.service{min-height:103px;background:linear-gradient(145deg,#fff,#edf5ff);border:1px solid #d1e1f2;border-radius:18px;box-shadow:0 3px 9px #7ca5cf65;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 5px;position:relative;transition:.2s}.service:hover{transform:translateY(-4px);box-shadow:0 7px 14px #7ca5cf80}.service .ico{font-size:34px;line-height:1.2;color:#0870c8;margin-bottom:5px}.service strong{font-size:14px;line-height:1.35}.service small{font:700 12px Arial,sans-serif;color:#092e60;margin-top:3px}.service .go{position:absolute;right:8px;bottom:8px;border-radius:50%;background:#1688d7;color:white;width:21px;height:21px;display:grid;place-items:center;font:bold 14px Arial}
+.content{display:grid;grid-template-columns:1.2fr .93fr 1fr;gap:13px;padding:0 1% 15px}.panel{border-radius:17px;overflow:hidden;background:white;box-shadow:0 3px 10px #82a8d16b;border:1px solid #d5e4f3;min-width:0}.panel-head{height:45px;background:linear-gradient(90deg,#0878c8,#0053a9);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:18px;font-weight:900}.panel-head.gold{background:linear-gradient(90deg,#ffc400,#e99b00)}.panel-head .head-title{display:flex;align-items:center;gap:10px}.panel-head button{border:0;background:#ffcf16;color:#073b7b;border-radius:20px;padding:8px 15px;font-weight:900;font-family:inherit;cursor:pointer}.news-body{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:10px}.news-body>img{width:100%;height:158px;object-fit:cover;border-radius:10px}.news-list{display:flex;flex-direction:column;gap:8px}.news-item{display:flex;gap:9px;align-items:center;font-weight:900;font-size:13px;line-height:1.35}.news-item img{width:68px;height:48px;object-fit:cover;border-radius:7px}.news-item small{display:block;font-size:10px;color:#56708e;margin-top:4px}.event-body{padding:13px;display:flex;gap:15px;min-height:178px;align-items:flex-start;background:linear-gradient(#fff,#f5faff)}.date-card{min-width:105px;height:116px;border:1px solid #f1d68a;border-radius:13px;box-shadow:0 3px 7px #e8c56c80;display:flex;flex-direction:column;align-items:center;justify-content:center;background:white}.date-card b{font:bold 47px Arial;color:#1266b6}.date-card strong{font-size:14px}.date-card small{font-weight:800}.event-info{font-weight:900;line-height:1.8;font-size:15px}.event-info .meta{display:block;font-size:13px;margin-top:5px}.event-info .meta:first-letter{color:#e6a900}.announce-body{display:flex;gap:13px;padding:12px;align-items:center;min-height:178px}.announce-body img{width:35%;height:150px;object-fit:cover;border-radius:10px}.announce-body h3{margin:0 0 8px;font-size:17px;line-height:1.5}.announce-body p{font-size:13px;font-weight:800;margin:0 0 13px}.blue-btn{display:inline-block;background:#0876c9;color:white;border-radius:17px;padding:9px 17px;font-weight:900;font-family:inherit;font-size:12px}
+footer{background:linear-gradient(100deg,#00418e,#0757a8);color:white;border-top:4px solid #e9b600}.footer-main{display:grid;grid-template-columns:1fr 1.7fr 1.5fr 1.4fr;align-items:center;gap:15px;padding:10px 2.2%;min-height:102px}.footer-logo img{width:145px;height:80px;object-fit:contain}.foot-col{min-height:72px;border-left:2px solid #fff;padding:7px 20px;display:flex;flex-direction:column;justify-content:center;gap:6px;font-weight:800}.foot-col.center{text-align:center;font-size:19px}.foot-col small{font:700 16px Arial}.foot-col.socials{font-size:14px;align-items:center}.footer-social{display:flex;gap:14px;font:bold 20px Arial}.copyright{border-top:2px solid #f2c000;text-align:center;padding:9px;font-size:12px;font-weight:800}
+@media(max-width:1100px){.brand{min-width:40%}.brand-title{font-size:17px}nav a{padding:11px 8px;font-size:12px}.services{grid-template-columns:repeat(4,1fr)}.content{grid-template-columns:1fr 1fr}.content .panel:last-child{grid-column:1/-1}}
+@media(max-width:760px){.topbar{height:auto;min-height:34px;padding:7px 3%;font-size:10px}.top-right{display:none}.top-left{gap:8px}header{min-height:76px;padding:7px 4%;justify-content:space-between}.brand{min-width:0;gap:10px}.brand img{width:95px;height:58px}.brand-rule{height:48px}.brand-title{font-size:13px}.brand-title small{font-size:10px}.menu-toggle{display:block}nav{display:none;position:absolute;top:100%;left:0;right:0;background:white;padding:10px;box-shadow:0 8px 12px #174c7c30;flex-direction:column;align-items:stretch}nav.open{display:flex}nav a{font-size:14px;border-radius:9px}.search{text-align:center}.hero{height:300px}.hero:before{inset:0 0 0 32%;opacity:.78;clip-path:none;background-position:center}.hero-copy{width:75%;padding:43px 5%}.hero h1{font-size:27px}.hero p{font-size:15px}.slider-arrow.left{left:auto;right:17%}.slider-arrow{width:34px;height:34px;font-size:20px}.services{grid-template-columns:repeat(2,1fr);gap:8px;padding:9px}.service{min-height:108px}.service strong{font-size:13px}.content{grid-template-columns:1fr;padding:0 9px 12px}.content .panel:last-child{grid-column:auto}.news-body>img{height:145px}.footer-main{grid-template-columns:1fr 1fr;padding:12px 4%;gap:8px}.footer-logo img{width:120px}.foot-col{padding:7px 10px}.foot-col.center{font-size:14px}.foot-col small{font-size:12px}.foot-col.socials{border-left:0}.copyright{font-size:10px}}
+@media(max-width:390px){.brand img{width:76px}.brand-title{font-size:11px}.brand-title small{font-size:9px}.hero h1{font-size:23px}.hero-copy{width:82%}.news-body{grid-template-columns:1fr}.news-body>img{height:160px}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="top-left"><span>▦ ቀን: 19/2019 ዓ.ም</span><span class="sep">|</span><span>📍 እነዋሪ ከተማ፣ አማራ ክልል</span></div>
+  <div class="top-right"><span>☎ +251 11 123 4567</span><span>✉ info@enewari.gov.et</span><div class="social"><span>f</span><span>▶</span><span>➤</span></div></div>
+</div>
+<header>
+  <div class="brand">
+    <img src="assets/eka-logo.jpg" alt="EKA Enewari City Administration logo">
+    <div class="brand-rule"></div>
+    <div class="brand-title">የእነዋሪ ከተማ አስተዳደር ከንቲባ ቢሮ<small>Enewari City Administration Mayor's Office</small></div>
+  </div>
+  <button class="menu-toggle" aria-label="Open menu" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
+  <nav>
+    <a class="active" href="#">⌂ &nbsp; መነሻ</a><a href="#about">አስተዳደሩ⌄</a><a href="#services">አገልግሎቶች⌄</a><a href="#news">ዜናዎች⌄</a><a href="#events">ማስታወቂያ⌄</a><a href="#contact">ስለ እኛ⌄</a><a class="search" href="#services" aria-label="Search">⌕</a>
+  </nav>
+</header>
+<section class="hero" id="about">
+  <div class="hero-copy"><h1>የእነዋሪ ከተማ<br><em>ከተሻለ አስተዳደር!</em></h1><p>“ለሕብረተሰቡ ምቹ ከተማ፣<br>አስተዳደር የተሳለጠ አገልግሎት”</p><a class="gold-btn" href="#services">አገልግሎቶችን ይመልከቱ ➜</a></div>
+  <button class="slider-arrow left" aria-label="Previous slide">‹</button><button class="slider-arrow right" aria-label="Next slide">›</button><div class="dots"><i></i><i></i><i></i></div>
+</section>
+<section class="services" id="services">
+  <a class="service" href="#"><span class="ico">♟♟</span><strong>የተቋማት መመሪያ</strong><small>Institutions Directory</small><span class="go">➜</span></a>
+  <a class="service" href="#"><span class="ico">♥</span><strong>የሕይወት ክስተት ምዝገባ</strong><small>Vital Event Registration</small><span class="go">➜</span></a>
+  <a class="service" href="#"><span class="ico">▦</span><strong>ቀጠሮ ማስያዝ</strong><small>Appointment Booking</small><span class="go">➜</span></a>
+  <a class="service" href="#"><span class="ico">▤</span><strong>ክፍያዎች</strong><small>Payments</small><span class="go">➜</span></a>
+  <a class="service" href="#"><span class="ico">⌂</span><strong>የቤት ካርታ መተግበሪያ</strong><small>House Map Application</small><span class="go">➜</span></a>
+  <a class="service" href="#"><span class="ico">⇄</span><strong>የንብረት ማስተላለፍ</strong><small>Property Transfer</small><span class="go">➜</span></a>
+  <a class="service" href="#"><span class="ico">▣</span><strong>የሥራ ፈላጊ ምዝገባ</strong><small>Job Seeker Registration</small><span class="go">➜</span></a>
+</section>
+<main class="content">
+  <section class="panel" id="news"><div class="panel-head"><span class="head-title">⚑ &nbsp; የከተማ ዜና</span><button>ሁሉንም ይመልከቱ ➜</button></div>
+    <div class="news-body"><img src="assets/city-news.jpg" alt="የከተማ ዜና ምስል"><div class="news-list">
+      <div class="news-item"><img src="assets/city-news.jpg" alt=""><span>የእነዋሪ ከተማ አስተዳደር የልማት ሥራዎች<small>▦ ቀን: 16/2019 ዓ.ም</small></span></div>
+      <div class="news-item"><img src="assets/city-news.jpg" alt=""><span>የከተማው የአገልግሎት ማሻሻያ<small>▦ ቀን: 14/2019 ዓ.ም</small></span></div>
+      <div class="news-item"><img src="assets/city-news.jpg" alt=""><span>የልማት ዕቅድ ውይይት ጥሪ<small>▦ ቀን: 14/2019 ዓ.ም</small></span></div>
+    </div></div>
+  </section>
+  <section class="panel" id="events"><div class="panel-head gold"><span class="head-title">▦ &nbsp; ክንውኖች</span><button>ሁሉንም ይመልከቱ ➜</button></div>
+    <div class="event-body"><div class="date-card"><b>19</b><strong>ታህሳስ</strong><small>2019 ዓ.ም</small></div><div class="event-info">የአስተዳደር ስብሰባ ጥሪ<span class="meta">📍 እነዋሪ ከተማ አዳራሽ</span><span class="meta">◷ 09:00 ጠዋት</span></div></div>
+  </section>
+  <section class="panel"><div class="panel-head"><span class="head-title">⚑ &nbsp; ማስታወቂያ</span><button>ሁሉንም ይመልከቱ ➜</button></div>
+    <div class="announce-body"><img src="assets/announcement.jpg" alt="ማስታወቂያ"><div><h3>የቅጥር ማስታወቂያ መመዝገብ ተከፍቷል</h3><p>በእነዋሪ ከተማ አስተዳደር</p><a class="blue-btn" href="#contact">ተጨማሪ ያንብቡ ➜</a></div></div>
+  </section>
+</main>
+<footer id="contact">
+  <div class="footer-main">
+    <div class="footer-logo"><img src="assets/eka-logo.jpg" alt="EKA logo"></div>
+    <div class="foot-col center">አንድነት እድገት • አንድ የተሻለ ከተማ<small>Together for a Better Enewari</small></div>
+    <div class="foot-col"><span>☎ &nbsp; +251 11 123 4567</span><span>✉ &nbsp; info@enewari.gov.et</span><span>📍 &nbsp; እነዋሪ ከተማ</span></div>
+    <div class="foot-col socials">ተከታተሉን<div class="footer-social"><span>f</span><span>▶</span><span>➤</span></div></div>
+  </div>
+  <div class="copyright">© 2019 Enewari City Administration. All Rights Reserved. &nbsp; | &nbsp; የእነዋሪ ከተማ አስተዳደር መብት የተጠበቀ ነው</div>
+</footer>
+</body></html>
