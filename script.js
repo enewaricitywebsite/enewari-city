@@ -32,3 +32,37 @@ grid.addEventListener('click',e=>{const card=e.target.closest('[data-service]');
 window.addEventListener('popstate',()=>{const match=location.hash.match(/^#service-(.+)$/);if(match&&services[match[1]]){detail.hidden=false;document.body.classList.add('service-open');renderServiceFromHistory(match[1]);}else{detail.hidden=true;document.body.classList.remove('service-open');}});
 function renderServiceFromHistory(key){renderService(key,false);}
 const initialRoute=location.hash.match(/^#service-(.+)$/);if(initialRoute&&services[initialRoute[1]])openService(initialRoute[1]);
+
+
+/* EKA Smart Assistant: guided service information + optional device speech */
+(()=>{
+ const launcher=document.getElementById('assistantLauncher'),panel=document.getElementById('assistantPanel');
+ if(!launcher||!panel)return;
+ const messages=document.getElementById('assistantMessages'),form=document.getElementById('assistantForm'),input=document.getElementById('assistantQuestion');
+ const lang=document.getElementById('assistantLanguage');let lastReply='',recognition=null;
+ const guides=[
+  {keys:['ውሃ','water'],title:'የውሃ አገልግሎት',reply:'የውሃ መቋረጥ፣ የቧንቧ ፍሳሽ፣ የውሃ ጥራት ወይም የሂሳብ ችግር ካለዎት “የውሃ አገልግሎት ቅሬታ” ይምረጡ። አዲስ ግንኙነት ወይም ቆጣሪ ከፈለጉ “የውሃ ማመልከቻ” ይክፈቱ።',en:'For water interruption, leaks, water quality or billing issues, open Water Service Complaint. For a new connection or meter request, open Water Service Application.',id:'water-complaint'},
+  {keys:['መኖሪያ','ነዋሪ','residence','አድራሻ'],title:'የነዋሪነት አገልግሎት',reply:'የነዋሪነት ምዝገባ፣ ማረጋገጫ ወይም መልቀቂያ ለመጠየቅ “የነዋሪነት ምዝገባና መልቀቂያ” ካርድን ይክፈቱ። የሚፈለጉ ሰነዶችን ከቢሮው ያረጋግጡ።',en:'Open Residence Registration & Clearance to request residence registration, certification or clearance. Confirm required documents with the office.',id:'residence'},
+  {keys:['ልደት','ሞት','ጋብቻ','ኩነት','birth','death','marriage'],title:'ወሳኝ ኩነት ምዝገባ',reply:'የልደት፣ የጋብቻ ወይም የሞት ምዝገባ ለመጠየቅ “ወሳኝ ኩነት ምዝገባ” ካርድን ይክፈቱ። የሚያስፈልጉ ማስረጃዎችና ጊዜ ከሚመለከተው ቢሮ ይረጋገጡ።',en:'Open Vital Events Registration for birth, marriage or death registration. Confirm required evidence and timelines with the responsible office.',id:'vital'},
+  {keys:['ቀጠሮ','appointment'],title:'ቀጠሮ ማስያዣ',reply:'“ቀጠሮ ማስያዣ” ካርድን ይክፈቱ፤ የሚፈልጉትን ቢሮ፣ ቀንና ሰዓት ይምረጡ። ቀጠሮው እስኪረጋገጥ ድረስ እንደተያዘ አይቆጥሩት።',en:'Open Appointment Booking, choose the office, date and time. Do not consider the appointment confirmed until the office confirms it.',id:'appointment'},
+  {keys:['ቅሬታ','complaint','ችግር','አቤቱታ'],title:'ቅሬታ ማቅረቢያ',reply:'“አጠቃላይ ቅሬታ ማቅረቢያ” ወይም ለውሃ ጉዳይ “የውሃ አገልግሎት ቅሬታ” ይምረጡ። የችግሩን ቦታ፣ ዓይነትና ዝርዝር በግልጽ ይጻፉ።',en:'Choose General Complaint, or Water Service Complaint for water issues. Clearly describe the issue, its location and details.',id:'complaint'},
+  {keys:['ንብረት','ማስተላለፍ','property'],title:'የንብረት ማስተላለፍ',reply:'“የንብረት ማስተላለፍ” ካርድን ይክፈቱ። የንብረት መለያ ቁጥርና የማስተላለፍ ምክንያት ያዘጋጁ፤ የሕጋዊ ሰነዶች ዝርዝርን ከቢሮው ያረጋግጡ።',en:'Open Property Transfer. Prepare the property identifier and reason for transfer; confirm the required legal documents with the office.',id:'property'},
+  {keys:['ካርታ','ቤት','house map'],title:'የቤት ካርታ',reply:'“የቤት ካርታ አገልግሎት” ካርድን ይክፈቱ። የንብረት ወይም ይዞታ ኮድና የአካባቢ መረጃ ያዘጋጁ።',en:'Open House Map Application. Prepare your property or holding code and location details.',id:'housemap'},
+  {keys:['ሥራ','ስራ','ሥራ ፈላጊ','job'],title:'የሥራ ፈላጊ ምዝገባ',reply:'“የሥራ ፈላጊ ምዝገባ” ካርድን ይክፈቱ፤ የትምህርት ደረጃዎን፣ የሙያ ዘርፍዎንና የሥራ ልምድዎን ያዘጋጁ።',en:'Open Job Seeker Registration and prepare your education level, profession and work experience.',id:'job'},
+  {keys:['ክፍያ','ደረሰኝ','payment','receipt'],title:'ክፍያና ደረሰኝ',reply:'“ክፍያዎችና ደረሰኞች” ካርድን ይክፈቱ። የክፍያ ዓይነትና የደረሰኝ ቁጥር ካለ ያዘጋጁ። የክፍያ መጠንን ከቢሮው ያረጋግጡ።',en:'Open Payments & Receipts. Prepare the payment type and receipt number if available. Confirm fees with the office.',id:'payments'},
+  {keys:['ተቋም','አድራሻ','institution','office'],title:'የተቋማት መመሪያ',reply:'“የተቋማት መመሪያ” ክፍልን ይክፈቱ። የሚፈልጉትን ተቋም ለመፈለግ ይጠቀሙ። የተቋማት ዝርዝርና የስልክ መረጃ በኦፊሴላዊ መረጃ መሞላት አለበት።',en:'Open Institutions Directory to look for an institution. The directory and contact details need to be populated with verified official information.',id:'institutions'}
+ ];
+ function addMessage(text,who){const div=document.createElement('div');div.className='assistant-message '+who;div.textContent=text;messages.appendChild(div);messages.scrollTop=messages.scrollHeight;}
+ function answer(q){const normalized=q.toLowerCase();const found=guides.find(g=>g.keys.some(k=>normalized.includes(k.toLowerCase())));if(found){const english=lang.value==='en-US';const reply=english?found.en:found.reply;lastReply=reply;addMessage(reply,'bot');const card=document.querySelector('[data-service="'+found.id+'"]');if(card){const link=document.createElement('button');link.className='assistant-open-service';link.type='button';link.textContent=english?'Open this service':'ይህን አገልግሎት ክፈት';link.addEventListener('click',()=>{panel.hidden=true;launcher.setAttribute('aria-expanded','false');openService(found.id)});messages.appendChild(link);}return;}
+ const fallback=lang.value==='en-US'?'I can guide you through the services listed on this website. Please mention water, residence, birth/death registration, appointment, complaint, property, house map, job seeker, payment or institution.':'በዚህ ድረገጽ ያሉትን አገልግሎቶች ማብራራት እችላለሁ። እባክዎ ውሃ፣ መኖሪያ፣ ልደት/ሞት ምዝገባ፣ ቀጠሮ፣ ቅሬታ፣ ንብረት፣ ካርታ፣ ሥራ ፈላጊ፣ ክፍያ ወይም ተቋም ብለው ይጠይቁ።';lastReply=fallback;addMessage(fallback,'bot');
+ }
+ launcher.addEventListener('click',()=>{panel.hidden=!panel.hidden;launcher.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)input.focus();});
+ document.getElementById('assistantClose').addEventListener('click',()=>{panel.hidden=true;launcher.setAttribute('aria-expanded','false')});
+ form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;addMessage(q,'user');input.value='';answer(q)});
+ function speak(text){if(!text||!('speechSynthesis'in window)){addMessage('የድምፅ ንባብ በዚህ መሣሪያ/አሳሽ አይደገፍም።','bot');return;}speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang=lang.value;const voices=speechSynthesis.getVoices();const matching=voices.filter(v=>v.lang.toLowerCase().startsWith(lang.value.slice(0,2).toLowerCase()));const female=matching.find(v=>/female|woman|zira|samantha|susan|google.*female/i.test(v.name));if(female)utterance.voice=female;else if(matching[0])utterance.voice=matching[0];speechSynthesis.speak(utterance);}
+ document.getElementById('assistantSpeak').addEventListener('click',()=>speak(lastReply));
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const mic=document.getElementById('assistantMic');
+ if(SpeechRecognition){recognition=new SpeechRecognition();recognition.interimResults=false;recognition.onresult=e=>{input.value=e.results[0][0].transcript;form.requestSubmit()};recognition.onerror=()=>addMessage('ድምፅን መለየት አልተቻለም። እባክዎ በጽሑፍ ይጠይቁ።','bot');mic.addEventListener('click',()=>{recognition.lang=lang.value;recognition.start()});}
+ else{mic.disabled=true;mic.title='ይህ አሳሽ የድምፅ መለየትን አይደግፍም';}
+})();
