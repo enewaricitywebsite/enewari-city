@@ -1,14 +1,13 @@
-# Enewari City Administration – Homepage
+# Enewari City Administration – Digital Portal v2
 
-This is a responsive HTML/CSS/JavaScript-free static homepage recreation based only on the reference image supplied in the conversation. The logo and image crops are taken from that supplied reference image.
+Responsive homepage prototype based on the EKA reference design supplied by the user.
+- `index.html`: homepage and request forms
+- `styles.css`: responsive styles
+- `script.js`: mobile navigation, form validation and demo feedback
+- `assets/`: logo and photo crops taken from the supplied reference image
 
-## Preview locally
-Open `index.html` in a browser.
+## GitHub Pages
+Upload all files and the `assets` folder to the repository root, replacing the previous homepage files. Commit changes. Keep Pages configured for `main` and `/ (root)`.
 
-## Publish with GitHub Pages
-1. Create a GitHub repository.
-2. Upload `index.html` and the entire `assets` folder.
-3. Open **Settings → Pages**.
-4. Select **Deploy from a branch**, choose `main` and `/ (root)`, then Save.
-
-Note: The service cards and menu are visual front-end links/placeholders. Connect each card to its real service page or backend when those URLs and systems are available. Text such as contact details and dates should be verified before public launch.
+## Before production
+Forms currently validate in the browser and show demo feedback only; they do not send or save applications. Connect a secure authorized backend before collecting real citizen information. Chart values are illustrative placeholders and must be replaced with approved official figures. Verify contact details and official service procedures before public launch.
