@@ -53,8 +53,26 @@ const initialRoute=location.hash.match(/^#service-(.+)$/);if(initialRoute&&servi
   {keys:['ተቋም','አድራሻ','institution','office'],title:'የተቋማት መመሪያ',reply:'“የተቋማት መመሪያ” ክፍልን ይክፈቱ። የሚፈልጉትን ተቋም ለመፈለግ ይጠቀሙ። የተቋማት ዝርዝርና የስልክ መረጃ በኦፊሴላዊ መረጃ መሞላት አለበት።',en:'Open Institutions Directory to look for an institution. The directory and contact details need to be populated with verified official information.',id:'institutions'}
  ];
  function addMessage(text,who){const div=document.createElement('div');div.className='assistant-message '+who;div.textContent=text;messages.appendChild(div);messages.scrollTop=messages.scrollHeight;}
- function answer(q){const normalized=q.toLowerCase();const found=guides.find(g=>g.keys.some(k=>normalized.includes(k.toLowerCase())));if(found){const english=lang.value==='en-US';const reply=english?found.en:found.reply;lastReply=reply;addMessage(reply,'bot');const card=document.querySelector('[data-service="'+found.id+'"]');if(card){const link=document.createElement('button');link.className='assistant-open-service';link.type='button';link.textContent=english?'Open this service':'ይህን አገልግሎት ክፈት';link.addEventListener('click',()=>{panel.hidden=true;launcher.setAttribute('aria-expanded','false');openService(found.id)});messages.appendChild(link);}return;}
- const fallback=lang.value==='en-US'?'I can guide you through the services listed on this website. Please mention water, residence, birth/death registration, appointment, complaint, property, house map, job seeker, payment or institution.':'በዚህ ድረገጽ ያሉትን አገልግሎቶች ማብራራት እችላለሁ። እባክዎ ውሃ፣ መኖሪያ፣ ልደት/ሞት ምዝገባ፣ ቀጠሮ፣ ቅሬታ፣ ንብረት፣ ካርታ፣ ሥራ ፈላጊ፣ ክፍያ ወይም ተቋም ብለው ይጠይቁ።';lastReply=fallback;addMessage(fallback,'bot');
+ async function answer(q){
+  const english=lang.value==='en-US';
+  const waiting=english?'Please wait…':'ትንሽ ይጠብቁ…';
+  const status=document.createElement('div');status.className='assistant-message bot';status.textContent=waiting;messages.appendChild(status);messages.scrollTop=messages.scrollHeight;
+  try{
+   const response=await fetch('https://script.google.com/macros/s/AKfycbxg1oVaq5-VtzoWP3pj3_HRVheA9Qk9pnWEk2OWkaW30eSQewwDm8B_MCZFUurx8Hw6fQ/exec',{
+    method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({message:q})
+   });
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const data=await response.json();
+   if(!data.reply)throw new Error(data.error||'No reply received');
+   lastReply=data.reply;status.textContent=data.reply;
+  }catch(error){
+   const fallback=english
+    ?'The AI assistant could not connect just now. Please try again shortly, or use the service cards on this website.'
+    :'ይቅርታ፣ አሁን ከAI አጋዡ ጋር መገናኘት አልተቻለም። እባክዎ እንደገና ይሞክሩ ወይም ከድረ-ገጹ የአገልግሎት ካርዶችን ይጠቀሙ።';
+   status.textContent=fallback;
+   console.error('EKA assistant connection error:',error);
+  }
  }
  launcher.addEventListener('click',()=>{panel.hidden=!panel.hidden;launcher.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)input.focus();});
  document.getElementById('assistantClose').addEventListener('click',()=>{panel.hidden=true;launcher.setAttribute('aria-expanded','false')});
