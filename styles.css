@@ -130,3 +130,27 @@ body.service-open .site-header{position:sticky;top:0;z-index:50}
 .vital-form .three-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
 .vital-layout{align-items:start}
 @media(max-width:760px){.vital-form-section{padding:13px}.vital-form-heading h3{font-size:16px!important}.vital-form .three-fields{grid-template-columns:1fr}}
+
+
+/* Institutions directory */
+.institution-directory{margin-top:22px}
+.institution-intro,.institution-filters,.institution-note{padding:20px 22px;border:1px solid #dce8f5;border-radius:15px;background:#fff;box-shadow:0 7px 20px #1048790a}
+.institution-intro h3{margin:0 0 7px;color:#0757a6;font-size:18px}
+.institution-intro p{margin:0;color:#6b829a;font-size:12px;line-height:1.9}
+.institution-filters{display:grid;grid-template-columns:1.4fr 1fr;gap:15px;margin-top:15px;background:#f8fbff}
+.institution-filters label{display:flex;flex-direction:column;gap:6px;color:#164b7b;font-size:11px;font-weight:800}
+.institution-filters input,.institution-filters select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #d5e2ef;border-radius:10px;background:#fff;color:#153e68;outline:none}
+.institution-filters input:focus,.institution-filters select:focus{border-color:#1684ce;box-shadow:0 0 0 3px #1684ce18}
+.institution-count{margin:15px 2px 10px;color:#0878c5;font-size:11px;font-weight:900}
+.institution-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.institution-card{position:relative;padding:19px;border:1px solid #dce8f5;border-radius:15px;background:linear-gradient(145deg,#fff,#f8fbff);box-shadow:0 6px 18px #1048790a;overflow:hidden}
+.institution-card:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(#0b83ce,#f4bd18)}
+.institution-index{position:absolute;right:16px;top:13px;color:#c5d8e9;font:bold 13px Arial}
+.institution-category{display:inline-block;padding:5px 9px;border-radius:20px;background:#eaf5ff;color:#0874bd;font-size:9px;font-weight:800}
+.institution-card h4{margin:12px 0 7px;color:#064b96;font-size:14px;line-height:1.7}
+.institution-card p{min-height:52px;margin:0 0 12px;color:#6b829a;font-size:10px;line-height:1.8}
+.institution-contact{padding-top:10px;border-top:1px solid #e6eef6;color:#8496a8;font-size:9px;line-height:2}
+.institution-note{margin-top:15px;color:#75899e;font-size:10px;line-height:1.8;background:#fffdf5;border-color:#f0e4bd}
+.institution-empty{grid-column:1/-1;padding:24px;text-align:center;color:#75899e;background:#fff;border:1px dashed #cbdceb;border-radius:13px;font-size:12px}
+@media(max-width:760px){.institution-filters{grid-template-columns:1fr;padding:15px}.institution-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.institution-card{padding:15px 12px}.institution-card h4{font-size:11px}.institution-card p{font-size:9px;min-height:66px}.institution-contact{font-size:8px}.institution-intro{padding:16px}.institution-intro h3{font-size:15px}}
+@media(max-width:390px){.institution-grid{grid-template-columns:1fr}.institution-card p{min-height:0}}
