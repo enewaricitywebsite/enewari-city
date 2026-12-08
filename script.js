@@ -91,6 +91,10 @@ function renderVitalService(s,addHistory){
  <label>ስልክ ቁጥር <span class="required">*</span><input name="phone" type="tel" required placeholder="09XXXXXXXX"></label>
  <label>ኢሜይል (ካለ)<input name="email" type="email" placeholder="name@example.com"></label>
  </div></section>
+ <section class="vital-form-section"><h4><span>06</span> የሚያስፈልጉ ሰነዶችና ፎቶ</h4><div class="form-grid">
+ <label>የመታወቂያ ሰነድ (JPG, PNG ወይም PDF) <span class="required">*</span><input name="identityFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><small class="upload-hint">ከ2MB ያልበለጠ</small></label>
+ <label>የአመልካች ፎቶ (JPG ወይም PNG) <span class="required">*</span><input name="personPhoto" type="file" accept="image/jpeg,image/png,image/webp" required><small class="upload-hint">ከ2MB ያልበለጠ</small></label>
+ </div></section>
  <label>ተጨማሪ ማብራሪያ<textarea name="description" placeholder="ተጨማሪ መረጃ ካለ ይጻፉ"></textarea></label>
  <button class="button form-submit" type="submit">ማመልከቻውን አስገባ　➜</button><p class="form-status" aria-live="polite"></p></form>${embeddedPaymentMarkup(s)}</div>`;
  detail.scrollIntoView({behavior:'smooth',block:'start'});
@@ -99,7 +103,7 @@ function renderVitalService(s,addHistory){
  const receiptForm=document.getElementById('receiptForm');if(receiptForm)receiptForm.addEventListener('submit',submitReceipt);
 }
 
-function renderService(key,addHistory=true){const s=services[key];if(!s)return;detail.hidden=false;document.body.classList.add('service-open');if(key==='payments'){renderPaymentService(s,addHistory);return;}if(key==='vital'){renderVitalService(s,addHistory);return;}detailContent.innerHTML=`<div class="detail-hero"><span class="detail-icon">${s.icon}</span><div><h2>${s.title}</h2><p>${s.en}</p></div></div><div class="detail-layout"><aside class="detail-info"><h3>ስለ አገልግሎቱ</h3><p>${s.desc}</p><h3>ለማመልከት የሚያስፈልጉ</h3><ul><li>ትክክለኛ የግል መረጃ</li><li>የመታወቂያ ፎቶ/ስካን</li><li>የአመልካች የቅርብ ጊዜ ፎቶ</li><li>ከጉዳዩ ጋር የተያያዙ ተጨማሪ ሰነዶች (ካሉ)</li></ul><div class="secure-note">🔒 የግል ሰነዶችና ፎቶዎች በዚህ የማመልከቻ ሂደት ወደ አገልጋይ አይላኩም። አሁን የጽሑፍ መረጃዎችና የEKA ቁጥር ብቻ ይመዘገባሉ። ስሱ ሰነዶችን እስከ ደህንነቱ የተጠበቀ የፋይል ማስገቢያ እስኪዘጋጅ ድረስ አያያይዙ።</div></aside><form class="application-form" id="applicationForm"><h3>የአገልግሎት ማመልከቻ ቅጽ</h3><div class="form-grid"><label>ሙሉ ስም <span class="required">*</span><input name="fullName" required autocomplete="name" placeholder="ሙሉ ስም"></label><label>ስልክ ቁጥር <span class="required">*</span><input name="phone" required type="tel" placeholder="09XXXXXXXX" pattern="[0-9+\\s-]{9,15}"></label><label>የመታወቂያ ቁጥር <span class="required">*</span><input name="idNumber" required placeholder="የመታወቂያ ቁጥር"></label><label>ኢሜይል (ካለ)<input name="email" type="email" placeholder="name@example.com"></label>${s.fields.map(fieldMarkup).join('')}</div><label>የጉዳዩ ዝርዝር <span class="required">*</span><textarea name="description" required placeholder="ጥያቄዎን በዝርዝር ይጻፉ"></textarea></label><div class="form-grid"><label>የመታወቂያ ፎቶ/ስካን <span class="required">*</span><input name="identityFile" type="file" accept="image/*,.pdf"><small class="upload-hint">JPG, PNG ወይም PDF • ከ5MB ያልበለጠ</small></label><label>የአመልካች ፎቶ <span class="required">*</span><input name="personPhoto" type="file" accept="image/*"><small class="upload-hint">JPG ወይም PNG • ከ5MB ያልበለጠ</small></label></div><label>ተጨማሪ ሰነድ (ካለ)<input name="extraFile" type="file" accept="image/*,.pdf"></label><button class="button form-submit" type="submit">ማመልከቻውን አስገባ　➜</button><p class="form-status" aria-live="polite"></p></form>${['vital','housemap','residence','water-application'].includes(key)?embeddedPaymentMarkup(s):''}</div>`;detail.scrollIntoView({behavior:'smooth',block:'start'});if(addHistory)history.pushState({service:key},'',`#service-${key}`);document.getElementById('applicationForm').addEventListener('submit',submitDemo);const receiptForm=document.getElementById('receiptForm');if(receiptForm)receiptForm.addEventListener('submit',submitReceipt);}
+function renderService(key,addHistory=true){const s=services[key];if(!s)return;detail.hidden=false;document.body.classList.add('service-open');if(key==='payments'){renderPaymentService(s,addHistory);return;}if(key==='vital'){renderVitalService(s,addHistory);return;}detailContent.innerHTML=`<div class="detail-hero"><span class="detail-icon">${s.icon}</span><div><h2>${s.title}</h2><p>${s.en}</p></div></div><div class="detail-layout"><aside class="detail-info"><h3>ስለ አገልግሎቱ</h3><p>${s.desc}</p><h3>ለማመልከት የሚያስፈልጉ</h3><ul><li>ትክክለኛ የግል መረጃ</li><li>የመታወቂያ ፎቶ/ስካን</li><li>የአመልካች የቅርብ ጊዜ ፎቶ</li><li>ከጉዳዩ ጋር የተያያዙ ተጨማሪ ሰነዶች (ካሉ)</li></ul><div class="secure-note">🔒 የግል ሰነዶችና ፎቶዎች በዚህ የማመልከቻ ሂደት ወደ አገልጋይ አይላኩም። አሁን የጽሑፍ መረጃዎችና የEKA ቁጥር ብቻ ይመዘገባሉ። ስሱ ሰነዶችን እስከ ደህንነቱ የተጠበቀ የፋይል ማስገቢያ እስኪዘጋጅ ድረስ አያያይዙ።</div></aside><form class="application-form" id="applicationForm"><h3>የአገልግሎት ማመልከቻ ቅጽ</h3><div class="form-grid"><label>ሙሉ ስም <span class="required">*</span><input name="fullName" required autocomplete="name" placeholder="ሙሉ ስም"></label><label>ስልክ ቁጥር <span class="required">*</span><input name="phone" required type="tel" placeholder="09XXXXXXXX" pattern="[0-9+\\s-]{9,15}"></label><label>የመታወቂያ ቁጥር <span class="required">*</span><input name="idNumber" required placeholder="የመታወቂያ ቁጥር"></label><label>ኢሜይል (ካለ)<input name="email" type="email" placeholder="name@example.com"></label>${s.fields.map(fieldMarkup).join('')}</div><label>የጉዳዩ ዝርዝር <span class="required">*</span><textarea name="description" required placeholder="ጥያቄዎን በዝርዝር ይጻፉ"></textarea></label><div class="form-grid"><label>የመታወቂያ ፎቶ/ስካን <span class="required">*</span><input name="identityFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><small class="upload-hint">JPG, PNG, WEBP ወይም PDF • ከ2MB ያልበለጠ</small></label><label>የአመልካች ፎቶ <span class="required">*</span><input name="personPhoto" type="file" accept="image/jpeg,image/png,image/webp" required><small class="upload-hint">JPG, PNG ወይም WEBP • ከ2MB ያልበለጠ</small></label></div><label>ተጨማሪ ሰነድ (ካለ)<input name="extraFile" type="file" accept="image/*,.pdf"></label><button class="button form-submit" type="submit">ማመልከቻውን አስገባ　➜</button><p class="form-status" aria-live="polite"></p></form>${['vital','housemap','residence','water-application'].includes(key)?embeddedPaymentMarkup(s):''}</div>`;detail.scrollIntoView({behavior:'smooth',block:'start'});if(addHistory)history.pushState({service:key},'',`#service-${key}`);document.getElementById('applicationForm').addEventListener('submit',submitDemo);const receiptForm=document.getElementById('receiptForm');if(receiptForm)receiptForm.addEventListener('submit',submitReceipt);}
 let serviceOpenTimer=null;
 function openService(key){
  const overlay=document.getElementById('brandTransition');
@@ -120,13 +124,28 @@ async function submitDemo(e){
  if(!f.reportValidity())return;
  const status=f.querySelector('.form-status');
  const button=f.querySelector('button[type="submit"]');
- const files=[...f.querySelectorAll('input[type=file]')];
- for(const input of files){if(input.files[0]&&input.files[0].size>5*1024*1024){status.textContent='ፋይሉ ከ5MB በላይ ነው። እባክዎ ትንሽ ፋይል ይምረጡ።';status.style.color='#b33';return;}}
+ const fileInputs=[...f.querySelectorAll('input[type=file]')];
+ const uploads={};
+ let totalBytes=0;
+ const allowedByName={identityFile:['image/jpeg','image/png','image/webp','application/pdf'],personPhoto:['image/jpeg','image/png','image/webp'],extraFile:['image/jpeg','image/png','image/webp','application/pdf']};
+ try{
+  for(const input of fileInputs){
+   const file=input.files[0];if(!file)continue;
+   if(file.size>2*1024*1024)throw new Error('እያንዳንዱ ፋይል ከ2MB መብለጥ የለበትም።');
+   totalBytes+=file.size;
+   if(totalBytes>5*1024*1024)throw new Error('የፋይሎቹ ጠቅላላ መጠን ከ5MB መብለጥ የለበትም።');
+   const allowed=allowedByName[input.name]||allowedByName.extraFile;
+   if(!allowed.includes(file.type))throw new Error('የፋይሉ አይነት አይፈቀድም።');
+   const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');reader.onerror=()=>reject(new Error('ፋይሉን ማንበብ አልተቻለም።'));reader.readAsDataURL(file);});
+   const key=input.name==='identityFile'?'identity':input.name==='personPhoto'?'photo':'extra';
+   uploads[key]={base64:base64,mimeType:file.type,fileName:file.name};
+  }
+ }catch(fileError){status.textContent=fileError.message;status.style.color='#b33';return;}
  const formData={};
  f.querySelectorAll('input:not([type=file]),select,textarea').forEach(el=>{if(el.name)formData[el.name]=el.value.trim();});
- button.disabled=true;status.style.color='#0757a6';status.textContent='ማመልከቻዎ እየተላከ ነው…';
+ button.disabled=true;status.style.color='#0757a6';status.textContent='ማመልከቻዎና የተያያዙ ፋይሎች እየተላኩ ነው…';
  try{
-  const response=await fetch(EKA_RECEIPT_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'application',serviceType:document.querySelector('.detail-hero h2').textContent.trim(),formData})});
+  const response=await fetch(EKA_RECEIPT_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'application',serviceType:document.querySelector('.detail-hero h2').textContent.trim(),formData,uploads})});
   const data=await response.json();
   if(!response.ok||!data.success)throw new Error(data.message||data.error||'ማመልከቻው አልተሳካም።');
   status.textContent='';
