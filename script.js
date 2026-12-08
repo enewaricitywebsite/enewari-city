@@ -203,7 +203,7 @@ const initialRoute=location.hash.match(/^#service-(.+)$/);if(initialRoute&&servi
  const launcher=document.getElementById('assistantLauncher'),panel=document.getElementById('assistantPanel');
  if(!launcher||!panel)return;
  const messages=document.getElementById('assistantMessages'),form=document.getElementById('assistantForm'),input=document.getElementById('assistantQuestion');
- const lang=document.getElementById('assistantLanguage');let lastReply='',recognition=null;
+ const lang=document.getElementById('assistantLanguage');let lastReply='',recognition=null;const conversationHistory=[];
  const guides=[
   {keys:['ውሃ','water'],title:'የውሃ አገልግሎት',reply:'የውሃ መቋረጥ፣ የቧንቧ ፍሳሽ፣ የውሃ ጥራት ወይም የሂሳብ ችግር ካለዎት “የውሃ አገልግሎት ቅሬታ” ይምረጡ። አዲስ ግንኙነት ወይም ቆጣሪ ከፈለጉ “የውሃ ማመልከቻ” ይክፈቱ።',en:'For water interruption, leaks, water quality or billing issues, open Water Service Complaint. For a new connection or meter request, open Water Service Application.',id:'water-complaint'},
   {keys:['መኖሪያ','ነዋሪ','residence','አድራሻ'],title:'የነዋሪነት አገልግሎት',reply:'የነዋሪነት ምዝገባ፣ ማረጋገጫ ወይም መልቀቂያ ለመጠየቅ “የነዋሪነት ምዝገባና መልቀቂያ” ካርድን ይክፈቱ። የሚፈለጉ ሰነዶችን ከቢሮው ያረጋግጡ።',en:'Open Residence Registration & Clearance to request residence registration, certification or clearance. Confirm required documents with the office.',id:'residence'},
@@ -224,12 +224,12 @@ const initialRoute=location.hash.match(/^#service-(.+)$/);if(initialRoute&&servi
   try{
    const response=await fetch('https://script.google.com/macros/s/AKfycbxg1oVaq5-VtzoWP3pj3_HRVheA9Qk9pnWEk2OWkaW30eSQewwDm8B_MCZFUurx8Hw6fQ/exec',{
     method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify({message:q})
+    body:JSON.stringify({message:q,history:conversationHistory.slice(-12)})
    });
    if(!response.ok)throw new Error('HTTP '+response.status);
    const data=await response.json();
    if(!data.reply)throw new Error(data.error||'No reply received');
-   lastReply=data.reply;status.textContent=data.reply;
+   lastReply=data.reply;conversationHistory.push({role:'user',text:q},{role:'model',text:lastReply});if(conversationHistory.length>12)conversationHistory.splice(0,conversationHistory.length-12);status.textContent=data.reply;
   }catch(error){
    const normalized=q.toLowerCase();
    const localGuide=guides.find(g=>g.keys.some(k=>normalized.includes(k.toLowerCase())));
@@ -242,6 +242,7 @@ const initialRoute=location.hash.match(/^#service-(.+)$/);if(initialRoute&&servi
      ?'The AI service is temporarily unavailable. Please try again later, or ask about water, residence, vital events, appointments, complaints, property, house maps, jobs, payments or institutions.'
      :'የAI አገልግሎቱ ለጊዜው አይገናኝም። እባክዎ ስለ ውሃ፣ ነዋሪነት፣ ወሳኝ ኩነት፣ ቀጠሮ፣ ቅሬታ፣ ንብረት፣ ቤት ካርታ፣ ሥራ፣ ክፍያ ወይም ተቋማት ይጠይቁ።';
    }
+   if(lastReply){conversationHistory.push({role:'user',text:q},{role:'model',text:lastReply});if(conversationHistory.length>12)conversationHistory.splice(0,conversationHistory.length-12);}
    console.error('EKA assistant connection error:',error);
   }
  }
