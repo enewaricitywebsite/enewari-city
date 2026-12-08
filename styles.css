@@ -154,3 +154,36 @@ body.service-open .site-header{position:sticky;top:0;z-index:50}
 .institution-empty{grid-column:1/-1;padding:24px;text-align:center;color:#75899e;background:#fff;border:1px dashed #cbdceb;border-radius:13px;font-size:12px}
 @media(max-width:760px){.institution-filters{grid-template-columns:1fr;padding:15px}.institution-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.institution-card{padding:15px 12px}.institution-card h4{font-size:11px}.institution-card p{font-size:9px;min-height:66px}.institution-contact{font-size:8px}.institution-intro{padding:16px}.institution-intro h3{font-size:15px}}
 @media(max-width:390px){.institution-grid{grid-template-columns:1fr}.institution-card p{min-height:0}}
+
+/* Expanded institutions guide — readable responsibility accordions */
+.institution-directory{display:flex;flex-direction:column;gap:15px}
+.institution-intro{padding:25px 28px;background:linear-gradient(120deg,#f3f9ff,#fff);border-left:5px solid #f4bd18}
+.institution-intro .eyebrow{display:inline-block;margin-bottom:9px}
+.institution-intro h3{font-size:20px;line-height:1.65}
+.institution-intro p{font-size:12px;line-height:2}
+.institution-grid{align-items:start}
+.institution-card{padding:20px;display:flex;flex-direction:column}
+.institution-mission{min-height:0!important;font-size:11px!important;line-height:1.9!important;color:#526f8b!important}
+.institution-details{margin:3px 0 13px;border:1px solid #dceaf6;border-radius:11px;background:#f8fbff;overflow:hidden}
+.institution-details summary{padding:12px 13px;cursor:pointer;color:#0757a6;font-size:11px;font-weight:900;line-height:1.7;list-style:none}
+.institution-details summary::-webkit-details-marker{display:none}
+.institution-details summary:after{content:"＋";float:right;color:#0b83ce;font-size:16px}
+.institution-details[open] summary:after{content:"−"}
+.institution-sector{padding:12px 13px;border-top:1px solid #e3edf6;background:#fff}
+.institution-sector h5{margin:0 0 8px;color:#0757a6;font-size:11px;line-height:1.7}
+.institution-sector ul{margin:0;padding-left:18px;color:#526b83}
+.institution-sector li{margin:0 0 7px;font-size:10px;line-height:1.85}
+.institution-services{background:#f5faff}
+.institution-contact{margin-top:auto;padding-top:10px;font-size:9px;line-height:2.1}
+.institution-note{margin-top:0}
+.institution-note p{margin:7px 0 0;line-height:2}
+@media(max-width:760px){
+ .institution-intro{padding:17px}
+ .institution-intro h3{font-size:15px}
+ .institution-grid{grid-template-columns:1fr}
+ .institution-card{padding:16px}
+ .institution-card h4{font-size:13px}
+ .institution-mission{font-size:10px!important}
+ .institution-details summary{font-size:10px}
+ .institution-sector li{font-size:10px}
+}
