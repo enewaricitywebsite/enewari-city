@@ -242,6 +242,8 @@ const initialRoute=location.hash.match(/^#service-(.+)$/);if(initialRoute&&servi
      ?'The AI service is temporarily unavailable. Please try again later, or ask about water, residence, vital events, appointments, complaints, property, house maps, jobs, payments or institutions.'
      :'የAI አገልግሎቱ ለጊዜው አይገናኝም። እባክዎ ስለ ውሃ፣ ነዋሪነት፣ ወሳኝ ኩነት፣ ቀጠሮ፣ ቅሬታ፣ ንብረት፣ ቤት ካርታ፣ ሥራ፣ ክፍያ ወይም ተቋማት ይጠይቁ።';
    }
+   const diagnostic=String(error&&error.message||error||'Unknown error').slice(0,220);
+   status.textContent += (english?'\\n\\nTechnical detail: ':'\\n\\nየስህተቱ ዝርዝር: ')+diagnostic;
    if(lastReply){conversationHistory.push({role:'user',text:q},{role:'model',text:lastReply});if(conversationHistory.length>12)conversationHistory.splice(0,conversationHistory.length-12);}
    console.error('EKA assistant connection error:',error);
   }
