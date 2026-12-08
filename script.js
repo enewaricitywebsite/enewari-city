@@ -51,38 +51,46 @@ async function submitReceipt(e){
 function embeddedPaymentMarkup(s){return `<section class="payment-section"><div class="payment-heading"><span class="eyebrow blue-eyebrow">SECURE PAYMENT RECEIPT</span><h3>የክፍያ መረጃና ደረሰኝ</h3><p>የአገልግሎት ቅጹን ከሞሉ በኋላ ክፍያውን ፈጽመው የደረሰኝ መረጃውን እዚህ ያስገቡ።</p></div><form class="application-form embedded-receipt-form" id="receiptForm"><input type="hidden" name="applicationType" value="${s.title}"><label>የEKA ማመልከቻ ቁጥር <span class="required">*</span><input name="applicationId" required maxlength="60" placeholder="EKA-YYYYMMDD-XXXXXXXX"></label><div class="form-grid"><label>የከፈሉበት መንገድ <span class="required">*</span><select name="paymentMethod" required><option value="">ይምረጡ</option><option value="Telebirr">Telebirr</option><option value="CBE">CBE</option></select></label><label>የግብይት ማጣቀሻ ቁጥር <span class="required">*</span><input name="transactionId" required maxlength="100" placeholder="የክፍያ ማጣቀሻ ቁጥር"></label><label>የአመልካች ስም (አማራጭ)<input name="applicantName" maxlength="120" autocomplete="name" placeholder="ሙሉ ስም"></label><label>ስልክ ቁጥር (አማራጭ)<input name="phone" type="tel" maxlength="20" placeholder="09XXXXXXXX"></label></div><label>የክፍያ ደረሰኝ (JPG, PNG, WEBP ወይም PDF) <span class="required">*</span><input name="receiptFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><small class="upload-hint">ፋይሉ ከ4MB መብለጥ የለበትም።</small></label><div class="secure-note">⚠️ ይህ ደረሰኝን ለማስገባት ብቻ ነው። ክፍያው በቢሮው እስኪረጋገጥ ድረስ እንደተከፈለ አይቆጠርም።</div><button class="button form-submit" type="submit">የክፍያ ደረሰኙን አስገባ　➜</button><p class="form-status" aria-live="polite"></p></form></section>`;}
 function renderVitalService(s,addHistory){
  detailContent.innerHTML=`<div class="detail-hero"><span class="detail-icon">${s.icon}</span><div><h2>${s.title}</h2><p>${s.en}</p></div></div>
- <div class="detail-layout"><aside class="detail-info"><h3>ስለ ወሳኝ ኩነት ምዝገባ</h3><p>በተሰጠው የሕጋዊ የወሳኝ ኩነት ፎርም መሠረት የልደት ምዝገባ መረጃ ይሙሉ።</p><div class="secure-note">የተላከው መረጃ ለማመልከቻ ምዝገባ ብቻ ነው። የሕጋዊ ምዝገባ ውሳኔ በሚመለከተው ቢሮ ይሰጣል።</div></aside>
- <form class="application-form" id="applicationForm"><h3>የልደት ምዝገባ ማመልከቻ ቅጽ</h3>
- <h4>የልጁ መረጃ</h4><div class="form-grid">
- <label>የልጁ ሙሉ ስም (ከነአያት) <span class="required">*</span><input name="fullName" required></label>
- <label>የልጁ ጾታ <span class="required">*</span><select name="childSex" required><option value="">ይምረጡ</option><option>ወንድ</option><option>ሴት</option></select></label>
- <label>የተወለደበት ወር <span class="required">*</span><input name="birthMonth" required></label>
- <label>የተወለደበት ቀን <span class="required">*</span><input name="birthDay" required inputmode="numeric"></label>
- <label>የተወለደበት ዓ.ም <span class="required">*</span><input name="birthYear" required inputmode="numeric"></label>
- <label>የተወለደበት ቦታ <span class="required">*</span><input name="birthPlace" required></label>
- <label>የአመልካች ስልክ ቁጥር <span class="required">*</span><input name="phone" type="tel" required placeholder="09XXXXXXXX"></label>
- <label>ኢሜይል (ካለ)<input name="email" type="email"></label>
- </div>
- <h4>ወላጅ አባትን በተመለከተ</h4><div class="form-grid">
- <label>የአባት ሙሉ ስም (ከነአያት) <span class="required">*</span><input name="fatherName" required></label>
- <label>የአባት የትውልድ ወር<input name="fatherBirthMonth"></label>
- <label>የአባት የትውልድ ቀን<input name="fatherBirthDay"></label>
- <label>የአባት የትውልድ ዓ.ም<input name="fatherBirthYear"></label>
- <label>የአባት ዜግነት/ብሔር<input name="fatherNationality"></label>
+ <div class="detail-layout vital-layout">
+ <aside class="detail-info"><h3>ስለ ወሳኝ ኩነት ምዝገባ</h3><p>ይህ ቅጽ የወሳኝ ኩነት መረጃን በጽሑፍ ለማስገባት የተዘጋጀ ነው። በተለይ የተመዘገበውን ሰው፣ የኩነቱን ቀንና ቦታ እንዲሁም የወላጆችን መረጃ ይሙሉ።</p><h3>አስፈላጊ ማስታወሻ</h3><ul><li>በሁሉም ቦታ ትክክለኛ መረጃ ያስገቡ።</li><li>በ* የተመለከቱት መስኮች የግድ ናቸው።</li><li>የEKA ቁጥርዎን ከተመዘገበ በኋላ ያስቀምጡ።</li></ul><div class="secure-note">ይህ የመረጃ ማስገቢያ ቅጽ ነው። የሕጋዊ ምዝገባ ውሳኔና የሰርተፊኬት አሰጣጥ በሚመለከተው የመንግሥት ቢሮ ይከናወናል።</div></aside>
+ <form class="application-form vital-form" id="applicationForm">
+ <div class="vital-form-heading"><span>OFFICIAL SERVICE APPLICATION</span><h3>የወሳኝ ኩነት ምዝገባ ማመልከቻ ቅጽ</h3><p>እባክዎ የሚከተሉትን መረጃዎች በጥንቃቄ ይሙሉ።</p></div>
+ <section class="vital-form-section"><h4><span>01</span> የኩነቱ አይነትና የተመዘገበው ሰው መረጃ</h4><div class="form-grid">
+ <label>የኩነት ዓይነት <span class="required">*</span><select name="eventType" required><option value="">ይምረጡ</option><option>ልደት</option><option>ጋብቻ</option><option>ሞት</option><option>ሌላ ወሳኝ ኩነት</option></select></label>
+ <label>የተመዘገበው ሰው ሙሉ ስም (ከነአያት) <span class="required">*</span><input name="fullName" required autocomplete="name" placeholder="ሙሉ ስም"></label>
+ <label>ጾታ <span class="required">*</span><select name="childSex" required><option value="">ይምረጡ</option><option>ወንድ</option><option>ሴት</option></select></label>
+ <label>የኩነቱ ቦታ <span class="required">*</span><input name="birthPlace" required placeholder="ከተማ / ቀበሌ / ቦታ"></label>
+ </div></section>
+ <section class="vital-form-section"><h4><span>02</span> የኩነቱ ቀን</h4><div class="form-grid three-fields">
+ <label>ወር <span class="required">*</span><input name="birthMonth" required placeholder="ወር"></label>
+ <label>ቀን <span class="required">*</span><input name="birthDay" required inputmode="numeric" placeholder="ቀን"></label>
+ <label>ዓ.ም <span class="required">*</span><input name="birthYear" required inputmode="numeric" placeholder="ዓ.ም"></label>
+ </div></section>
+ <section class="vital-form-section"><h4><span>03</span> የአባት መረጃ</h4><div class="form-grid">
+ <label>የአባት ሙሉ ስም (ከነአያት) <input name="fatherName" placeholder="የአባት ሙሉ ስም"></label>
+ <label>የአባት የትውልድ ወር<input name="fatherBirthMonth" placeholder="ወር"></label>
+ <label>የአባት የትውልድ ቀን<input name="fatherBirthDay" placeholder="ቀን" inputmode="numeric"></label>
+ <label>የአባት የትውልድ ዓ.ም<input name="fatherBirthYear" placeholder="ዓ.ም" inputmode="numeric"></label>
+ <label>የአባት ዜግነት<input name="fatherNationality"></label>
  <label>የአባት የትምህርት ሁኔታ<input name="fatherEducation"></label>
  <label>የአባት ሥራ<input name="fatherOccupation"></label>
  <label>የአባት አድራሻ<input name="fatherAddress"></label>
- </div>
- <h4>ወላጅ እናትን በተመለከተ</h4><div class="form-grid">
- <label>የእናት ሙሉ ስም (ከነአያት) <span class="required">*</span><input name="motherName" required></label>
- <label>የእናት የትውልድ ወር<input name="motherBirthMonth"></label>
- <label>የእናት የትውልድ ቀን<input name="motherBirthDay"></label>
- <label>የእናት የትውልድ ዓ.ም<input name="motherBirthYear"></label>
- <label>የእናት ዜግነት/ብሔር<input name="motherNationality"></label>
+ </div></section>
+ <section class="vital-form-section"><h4><span>04</span> የእናት መረጃ</h4><div class="form-grid">
+ <label>የእናት ሙሉ ስም (ከነአያት) <input name="motherName" placeholder="የእናት ሙሉ ስም"></label>
+ <label>የእናት የትውልድ ወር<input name="motherBirthMonth" placeholder="ወር"></label>
+ <label>የእናት የትውልድ ቀን<input name="motherBirthDay" placeholder="ቀን" inputmode="numeric"></label>
+ <label>የእናት የትውልድ ዓ.ም<input name="motherBirthYear" placeholder="ዓ.ም" inputmode="numeric"></label>
+ <label>የእናት ዜግነት<input name="motherNationality"></label>
  <label>የእናት የትምህርት ሁኔታ<input name="motherEducation"></label>
  <label>የእናት ሥራ<input name="motherOccupation"></label>
  <label>የእናት አድራሻ<input name="motherAddress"></label>
- </div>
+ </div></section>
+ <section class="vital-form-section"><h4><span>05</span> የአመልካች እውቂያ መረጃ</h4><div class="form-grid">
+ <label>የአመልካች ሙሉ ስም <span class="required">*</span><input name="applicantName" required placeholder="የአመልካች ስም"></label>
+ <label>ስልክ ቁጥር <span class="required">*</span><input name="phone" type="tel" required placeholder="09XXXXXXXX"></label>
+ <label>ኢሜይል (ካለ)<input name="email" type="email" placeholder="name@example.com"></label>
+ </div></section>
  <label>ተጨማሪ ማብራሪያ<textarea name="description" placeholder="ተጨማሪ መረጃ ካለ ይጻፉ"></textarea></label>
  <button class="button form-submit" type="submit">ማመልከቻውን አስገባ　➜</button><p class="form-status" aria-live="polite"></p></form>${embeddedPaymentMarkup(s)}</div>`;
  detail.scrollIntoView({behavior:'smooth',block:'start'});
@@ -90,6 +98,7 @@ function renderVitalService(s,addHistory){
  document.getElementById('applicationForm').addEventListener('submit',submitDemo);
  const receiptForm=document.getElementById('receiptForm');if(receiptForm)receiptForm.addEventListener('submit',submitReceipt);
 }
+
 function renderService(key,addHistory=true){const s=services[key];if(!s)return;detail.hidden=false;document.body.classList.add('service-open');if(key==='payments'){renderPaymentService(s,addHistory);return;}if(key==='vital'){renderVitalService(s,addHistory);return;}detailContent.innerHTML=`<div class="detail-hero"><span class="detail-icon">${s.icon}</span><div><h2>${s.title}</h2><p>${s.en}</p></div></div><div class="detail-layout"><aside class="detail-info"><h3>ስለ አገልግሎቱ</h3><p>${s.desc}</p><h3>ለማመልከት የሚያስፈልጉ</h3><ul><li>ትክክለኛ የግል መረጃ</li><li>የመታወቂያ ፎቶ/ስካን</li><li>የአመልካች የቅርብ ጊዜ ፎቶ</li><li>ከጉዳዩ ጋር የተያያዙ ተጨማሪ ሰነዶች (ካሉ)</li></ul><div class="secure-note">🔒 የግል ሰነዶችና ፎቶዎች በዚህ የማመልከቻ ሂደት ወደ አገልጋይ አይላኩም። አሁን የጽሑፍ መረጃዎችና የEKA ቁጥር ብቻ ይመዘገባሉ። ስሱ ሰነዶችን እስከ ደህንነቱ የተጠበቀ የፋይል ማስገቢያ እስኪዘጋጅ ድረስ አያያይዙ።</div></aside><form class="application-form" id="applicationForm"><h3>የአገልግሎት ማመልከቻ ቅጽ</h3><div class="form-grid"><label>ሙሉ ስም <span class="required">*</span><input name="fullName" required autocomplete="name" placeholder="ሙሉ ስም"></label><label>ስልክ ቁጥር <span class="required">*</span><input name="phone" required type="tel" placeholder="09XXXXXXXX" pattern="[0-9+\\s-]{9,15}"></label><label>የመታወቂያ ቁጥር <span class="required">*</span><input name="idNumber" required placeholder="የመታወቂያ ቁጥር"></label><label>ኢሜይል (ካለ)<input name="email" type="email" placeholder="name@example.com"></label>${s.fields.map(fieldMarkup).join('')}</div><label>የጉዳዩ ዝርዝር <span class="required">*</span><textarea name="description" required placeholder="ጥያቄዎን በዝርዝር ይጻፉ"></textarea></label><div class="form-grid"><label>የመታወቂያ ፎቶ/ስካን <span class="required">*</span><input name="identityFile" type="file" accept="image/*,.pdf"><small class="upload-hint">JPG, PNG ወይም PDF • ከ5MB ያልበለጠ</small></label><label>የአመልካች ፎቶ <span class="required">*</span><input name="personPhoto" type="file" accept="image/*"><small class="upload-hint">JPG ወይም PNG • ከ5MB ያልበለጠ</small></label></div><label>ተጨማሪ ሰነድ (ካለ)<input name="extraFile" type="file" accept="image/*,.pdf"></label><button class="button form-submit" type="submit">ማመልከቻውን አስገባ　➜</button><p class="form-status" aria-live="polite"></p></form>${['vital','housemap','residence','water-application'].includes(key)?embeddedPaymentMarkup(s):''}</div>`;detail.scrollIntoView({behavior:'smooth',block:'start'});if(addHistory)history.pushState({service:key},'',`#service-${key}`);document.getElementById('applicationForm').addEventListener('submit',submitDemo);const receiptForm=document.getElementById('receiptForm');if(receiptForm)receiptForm.addEventListener('submit',submitReceipt);}
 let serviceOpenTimer=null;
 function openService(key){
