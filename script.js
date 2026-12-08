@@ -231,10 +231,17 @@ const initialRoute=location.hash.match(/^#service-(.+)$/);if(initialRoute&&servi
    if(!data.reply)throw new Error(data.error||'No reply received');
    lastReply=data.reply;status.textContent=data.reply;
   }catch(error){
-   const fallback=english
-    ?'The AI assistant could not connect just now. Please try again shortly, or use the service cards on this website.'
-    :'ይቅርታ፣ አሁን ከAI አጋዡ ጋር መገናኘት አልተቻለም። እባክዎ እንደገና ይሞክሩ ወይም ከድረ-ገጹ የአገልግሎት ካርዶችን ይጠቀሙ።';
-   status.textContent=fallback;
+   const normalized=q.toLowerCase();
+   const localGuide=guides.find(g=>g.keys.some(k=>normalized.includes(k.toLowerCase())));
+   if(localGuide){
+    lastReply=english?(localGuide.en||localGuide.reply):localGuide.reply;
+    status.textContent=lastReply+(english?'\\n\\n(Offline service guide)':'\\n\\n(AI ግንኙነት ሲመለስ የበለጠ መልስ ይሰጣል።)');
+   }else{
+    lastReply='';
+    status.textContent=english
+     ?'The AI service is temporarily unavailable. Please try again later, or ask about water, residence, vital events, appointments, complaints, property, house maps, jobs, payments or institutions.'
+     :'የAI አገልግሎቱ ለጊዜው አይገናኝም። እባክዎ ስለ ውሃ፣ ነዋሪነት፣ ወሳኝ ኩነት፣ ቀጠሮ፣ ቅሬታ፣ ንብረት፣ ቤት ካርታ፣ ሥራ፣ ክፍያ ወይም ተቋማት ይጠይቁ።';
+   }
    console.error('EKA assistant connection error:',error);
   }
  }
