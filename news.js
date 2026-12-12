@@ -34,7 +34,9 @@ const endDrag=()=>{if(!dragging)return;dragging=false;setTimeout(()=>{ticker.sty
 viewport.addEventListener('pointerup',endDrag);viewport.addEventListener('pointercancel',endDrag);viewport.addEventListener('pointerleave',endDrag);
 const feedHomeParent=feed.parentNode,feedHomeNext=feed.nextSibling;
 function closeNewsFolder(){feed.hidden=true;feed.classList.remove('is-open');if(feedHomeParent)feedHomeParent.insertBefore(feed,feedHomeNext);document.body.classList.remove('news-folder-lock');}
+let currentNewsFolder=null;
 function renderFeed(focusId){
+currentNewsFolder=focusId||null;
 const selected=focusId?items.filter(x=>x.id===focusId):items;
 feed.innerHTML='<div class="news-folder-top"><button class="news-back-button" id="closeNewsFeed" type="button">← ወደ መነሻ ተመለስ</button><div class="news-folder-brand"><img src="assets/eka-logo.jpg" alt="EKA"><span><b>የእነዋሪ ከተማ አስተዳደር</b><small>ዜናና ማስታወቂያ</small></span></div></div><div class="news-folder-content"><div class="news-feed-head"><div><span class="eyebrow blue-eyebrow">EKA • NEWS &amp; UPDATES</span><h2>'+(focusId?esc(selected[0]?.title||'ዜና'):'ዜናና ማስታወቂያዎች')+'</h2></div></div><div class="news-feed-list">'+selected.map(post).join('')+'</div><p class="news-demo-note">ይህ የዲዛይን ማሳያ ይዘት ነው። ላይክና አስተያየቶች በዚህ አሳሽ ላይ ብቻ ይቀመጣሉ።</p></div>';
 feed.hidden=false;feed.classList.add('is-open');document.body.appendChild(feed);document.body.classList.add('news-folder-lock');
@@ -62,8 +64,9 @@ document.addEventListener('click',e=>{
 const newsNav=e.target.closest('a[href="#news"]');if(newsNav){e.preventDefault();renderFeed();feed.scrollIntoView({behavior:'smooth',block:'start'});return;}
 const tickerButton=e.target.closest('[data-news-id]');if(tickerButton){if(moved){moved=false;return;}renderFeed(tickerButton.dataset.newsId);feed.scrollIntoView({behavior:'smooth',block:'start'});return;}
 const photo=e.target.closest('[data-gallery]');if(photo){openNewsGallery(photo.dataset.gallery,Number(photo.dataset.photoIndex)||0);return;}
-const like=e.target.closest('[data-like]');if(like){const id=like.dataset.like,l=read('ekaNewsLikes',{}),n=read('ekaNewsLikeCounts',{});l[id]=!l[id];n[id]=Math.max(0,(Number(n[id])||0)+(l[id]?1:-1));write('ekaNewsLikes',l);write('ekaNewsLikeCounts',n);renderFeed(id);return;}
+const like=e.target.closest('[data-like]');if(like){const id=like.dataset.like,l=read('ekaNewsLikes',{}),n=read('ekaNewsLikeCounts',{});l[id]=!l[id];n[id]=Math.max(0,(Number(n[id])||0)+(l[id]?1:-1));write('ekaNewsLikes',l);write('ekaNewsLikeCounts',n);renderFeed(currentNewsFolder);return;}
 const comment=e.target.closest('[data-comment]');if(comment){const field=feed.querySelector('[data-form="'+comment.dataset.comment+'"] input');if(field)field.focus();}
 });
-feed.addEventListener('submit',e=>{const form=e.target.closest('[data-form]');if(!form)return;e.preventDefault();const id=form.dataset.form,field=form.elements.comment,value=field.value.trim();if(!value)return;const all=read('ekaNewsComments',{});if(!Array.isArray(all[id]))all[id]=[];all[id].push({text:value.slice(0,500)});write('ekaNewsComments',all);renderFeed(id);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const v=document.getElementById('newsPhotoViewer');if(v)v.classList.remove('is-visible');if(!feed.hidden)closeNewsFolder();}});
+feed.addEventListener('submit',e=>{const form=e.target.closest('[data-form]');if(!form)return;e.preventDefault();const id=form.dataset.form,field=form.elements.comment,value=field.value.trim();if(!value)return;const all=read('ekaNewsComments',{});if(!Array.isArray(all[id]))all[id]=[];all[id].push({text:value.slice(0,500)});write('ekaNewsComments',all);renderFeed(currentNewsFolder);});
 })();
