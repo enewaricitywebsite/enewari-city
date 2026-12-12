@@ -15,13 +15,13 @@ const gallery=[
 ];
 const items=[
 {id:'city',type:'የከተማ ልማት',title:'እነዋሪን በጋራ እንገንባ',summary:'ስለ ከተማ ልማትና የሕዝብ ተሳትፎ መረጃ።',body:'በዚህ ክፍል የከተማው የልማት ዕቅዶች፣ የሕዝብ ተሳትፎ እና የሥራ እንቅስቃሴ ዝርዝር ይቀርባል።',images:['assets/mayor-office-building.jpg']},
-{id:'notice',type:'ይፋዊ ማስታወቂያ',title:'የሕዝብ ማስታወቂያዎች',summary:'የአስተዳደሩ ይፋዊ ማስታወቂያዎች የሚታዩበት ቦታ።',body:'አዳዲስ ይፋዊ ማስታወቂያዎች፣ የማመልከቻ ጊዜያት እና ለነዋሪዎች የሚያስፈልጉ ማሳሰቢያዎች በዚህ ክፍል ይቀርባሉ።',images:['assets/announcement.jpg',gallery[0]]},
-{id:'services',type:'የአገልግሎት መረጃ',title:'የዲጂታል አገልግሎቶች መረጃ',summary:'የከተማውን ዲጂታል አገልግሎቶች እንዴት መጠቀም እንደሚቻል።',body:'በEKA ፖርታል የሚገኙ አገልግሎቶችን ለመጠቀም ተጠቃሚዎች ተዛማጅ ካርዱን በመክፈት መመሪያውን ማንበብ ይችላሉ።',images:['assets/mayor-office-building.jpg',...gallery.slice(0,9)]},
-{id:'community',type:'የሕዝብ ተሳትፎ',title:'የማኅበረሰብ ተሳትፎ',summary:'የነዋሪዎች ሀሳብና አስተያየት የሚሰበሰብበት ክፍል።',body:'የነዋሪዎች ሀሳብ፣ ጥያቄ እና አስተያየት ለከተማው እድገት ጠቃሚ ነው።',images:['assets/announcement.jpg',gallery[0],gallery[1]]},
-{id:'jobs',type:'የሥራ መረጃ',title:'የሥራ ዕድል ማስታወቂያዎች',summary:'የሥራ ጥሪዎችና የሥራ ፈላጊ መረጃዎች የሚቀርቡበት ቦታ።',body:'የሥራ ዕድል ማስታወቂያዎች ሲኖሩ የሥራ መደቡ፣ መስፈርቶች፣ የማመልከቻ መንገድና የመጨረሻ ቀን በዚህ ክፍል ይገለጻሉ።',images:['assets/mayor-office-building.jpg',gallery[0],gallery[1],gallery[2],gallery[3]]},
+{id:'notice',type:'ይፋዊ ማስታወቂያ',title:'የሕዝብ ማስታወቂያዎች',summary:'የአስተዳደሩ ይፋዊ ማስታወቂያዎች የሚታዩበት ቦታ።',body:'አዳዲስ ይፋዊ ማስታወቂያዎች፣ የማመልከቻ ጊዜያት እና ለነዋሪዎች የሚያስፈልጉ ማሳሰቢያዎች በዚህ ክፍል ይቀርባሉ።',images:['assets/announcement.jpg']},
+{id:'services',type:'የአገልግሎት መረጃ',title:'የዲጂታል አገልግሎቶች መረጃ',summary:'የከተማውን ዲጂታል አገልግሎቶች እንዴት መጠቀም እንደሚቻል።',body:'በEKA ፖርታል የሚገኙ አገልግሎቶችን ለመጠቀም ተጠቃሚዎች ተዛማጅ ካርዱን በመክፈት መመሪያውን ማንበብ ይችላሉ።',images:['assets/mayor-office-building.jpg']},
+{id:'community',type:'የሕዝብ ተሳትፎ',title:'የማኅበረሰብ ተሳትፎ',summary:'የነዋሪዎች ሀሳብና አስተያየት የሚሰበሰብበት ክፍል።',body:'የነዋሪዎች ሀሳብ፣ ጥያቄ እና አስተያየት ለከተማው እድገት ጠቃሚ ነው።',images:['assets/announcement.jpg']},
+{id:'jobs',type:'የሥራ መረጃ',title:'የሥራ ዕድል ማስታወቂያዎች',summary:'የሥራ ጥሪዎችና የሥራ ፈላጊ መረጃዎች የሚቀርቡበት ቦታ።',body:'የሥራ ዕድል ማስታወቂያዎች ሲኖሩ የሥራ መደቡ፣ መስፈርቶች፣ የማመልከቻ መንገድና የመጨረሻ ቀን በዚህ ክፍል ይገለጻሉ።',images:['assets/mayor-office-building.jpg']},
 {id:'water',type:'የውሃ አገልግሎት',title:'የውሃ አገልግሎት ማሳሰቢያ',summary:'ከውሃ አገልግሎት ጋር የተያያዙ መረጃዎች።',body:'የውሃ አገልግሎት ለውጦች፣ የጥገና ማሳሰቢያዎች ወይም ሌሎች ይፋዊ መረጃዎች ሲኖሩ በዚህ ክፍል ይታያሉ።',images:['assets/announcement.jpg']},
-{id:'events',type:'ዝግጅትና ስብሰባ',title:'የከተማ ዝግጅቶችና ስብሰባዎች',summary:'የሕዝብ ስብሰባና የከተማ ዝግጅት መረጃ።',body:'የከተማው የሕዝብ ስብሰባዎች፣ የማኅበረሰብ ውይይቶች እና ዝግጅቶች ቀን፣ ቦታና የተሳትፎ መመሪያ በዚህ ክፍል ይገለጻሉ።',images:['assets/mayor-office-building.jpg',gallery[0]]},
-{id:'projects',type:'የልማት ፕሮጀክት',title:'የልማት ፕሮጀክቶች መረጃ',summary:'የልማት ፕሮጀክቶች ሁኔታና መረጃ።',body:'በከተማው የሚከናወኑ የልማት ፕሮጀክቶች ዓላማ፣ የሥራ ደረጃና የሚጠበቀው ውጤት በዚህ ክፍል ሊቀርብ ይችላል።',images:['assets/announcement.jpg',...gallery.slice(0,5)]}
+{id:'events',type:'ዝግጅትና ስብሰባ',title:'የከተማ ዝግጅቶችና ስብሰባዎች',summary:'የሕዝብ ስብሰባና የከተማ ዝግጅት መረጃ።',body:'የከተማው የሕዝብ ስብሰባዎች፣ የማኅበረሰብ ውይይቶች እና ዝግጅቶች ቀን፣ ቦታና የተሳትፎ መመሪያ በዚህ ክፍል ይገለጻሉ።',images:['assets/mayor-office-building.jpg']},
+{id:'projects',type:'የልማት ፕሮጀክት',title:'የልማት ፕሮጀክቶች መረጃ',summary:'የልማት ፕሮጀክቶች ሁኔታና መረጃ።',body:'በከተማው የሚከናወኑ የልማት ፕሮጀክቶች ዓላማ፣ የሥራ ደረጃና የሚጠበቀው ውጤት በዚህ ክፍል ሊቀርብ ይችላል።',images:['assets/announcement.jpg']}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
