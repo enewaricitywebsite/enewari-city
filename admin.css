@@ -43,3 +43,18 @@
 .admin-splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#06366f,#0757a6 60%,#168bd5);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:12px;transition:opacity .65s ease,visibility .65s ease}.admin-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}.admin-splash-orbit{width:150px;height:150px;border:2px solid #f5bd18;border-radius:50%;display:grid;place-items:center;position:relative;animation:ekaOrbit 2.2s ease-in-out infinite}.admin-splash-orbit:before,.admin-splash-orbit:after{content:"";position:absolute;inset:10px;border:1px solid #ffffff55;border-radius:50%;animation:ekaPulse 1.5s ease-in-out infinite}.admin-splash-orbit:after{inset:-9px;border-color:#f5bd1877;animation-delay:.35s}.admin-splash-orbit img{width:112px;height:80px;object-fit:contain;background:#fff;border-radius:14px;padding:7px}.admin-splash>b{font:bold 34px Arial;letter-spacing:4px}.admin-splash>span{font:700 10px Arial;letter-spacing:2px;color:#d8eaff}@keyframes ekaOrbit{50%{transform:rotate(12deg) scale(1.04)}}@keyframes ekaPulse{50%{transform:scale(1.1);opacity:.35}}
 .admin-inline-check{display:flex!important;align-items:center;gap:10px}.admin-inline-check input{width:auto!important}.admin-filter-label{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700}.admin-filter-label select{border:1px solid var(--admin-line);border-radius:8px;padding:9px;font:inherit;background:#fff}.admin-record-actions button{cursor:pointer}.admin-record-actions button:hover{filter:brightness(1.08)}.admin-record[hidden]{display:none}
 @media(max-width:650px){.admin-head-actions{gap:6px}.admin-language select{padding:6px;font-size:10px}.admin-splash-orbit{width:125px;height:125px}.admin-splash-orbit img{width:95px;height:68px}}
+
+
+/* Match the public EKA brand-transition animation throughout the admin portal */
+.brand-transition.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.admin-body{background:radial-gradient(ellipse at 8% 0%,#e2f1ff 0%,transparent 38%),linear-gradient(180deg,#f7fbff,#edf4fc);}
+.admin-intro,.admin-auth,.admin-tab-panel,.admin-userbar{animation:adminRise .65s cubic-bezier(.2,.8,.2,1) both}
+.admin-intro{animation-delay:.08s}.admin-auth{animation-delay:.16s}
+.admin-tabs button,.admin-record,.admin-form .button,.admin-auth .button{transition:transform .22s ease,box-shadow .22s ease,background .22s ease,border-color .22s ease}
+.admin-tabs button:hover,.admin-record-actions button:hover,.admin-form .button:hover,.admin-auth .button:hover{transform:translateY(-3px);box-shadow:0 10px 22px #0757a626}
+.admin-record{animation:adminRise .42s ease both}
+.admin-record:hover{transform:translateY(-3px);box-shadow:0 13px 27px #0757a61a;border-color:#a9cde9}
+.admin-intro:after{animation:adminGlow 7s ease-in-out infinite alternate}
+@keyframes adminRise{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+@keyframes adminGlow{from{transform:translate(0,0) rotate(-20deg)}to{transform:translate(-24px,-12px) rotate(-8deg)}}
+@media(prefers-reduced-motion:reduce){.admin-body *, .admin-body *:before,.admin-body *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
