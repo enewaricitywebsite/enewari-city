@@ -206,6 +206,57 @@ function renderServiceFromHistory(key){renderService(key,false);}
 const initialRoute=location.hash.match(/^#service-(.+)$/);if(initialRoute&&services[initialRoute[1]])openService(initialRoute[1]);
 
 
+
+/* EKA News & Announcements — 8-card carousel, article details, local likes/comments */
+(()=>{
+ const ticker=document.getElementById('newsTickerTrack');
+ const newsGrid=document.getElementById('newsGrid');
+ const detail=document.getElementById('newsDetailPanel');
+ if(!ticker||!newsGrid||!detail)return;
+ const items=[
+  {id:'city-development',type:'የከተማ ልማት',title:'እነዋሪን በጋራ እንገንባ',summary:'ስለ ከተማ ልማትና የሕዝብ ተሳትፎ መረጃ የሚቀርብበት ክፍል።',body:'በዚህ ክፍል የከተማው የልማት ዕቅዶች፣ የሕዝብ ተሳትፎ እና የሥራ እንቅስቃሴ ዝርዝር ይቀርባል። እውነተኛ ይፋዊ መረጃ ሲዘጋጅ እዚህ ይጨመራል።',image:'assets/mayor-office-building.jpg'},
+  {id:'public-notice',type:'ይፋዊ ማስታወቂያ',title:'የሕዝብ ማስታወቂያዎች',summary:'የአስተዳደሩ ይፋዊ ማስታወቂያዎች የሚታዩበት ቦታ።',body:'አዳዲስ ይፋዊ ማስታወቂያዎች፣ የማመልከቻ ጊዜያት እና ለነዋሪዎች የሚያስፈልጉ ማሳሰቢያዎች በዚህ ክፍል ይቀርባሉ።',image:'assets/announcement.jpg'},
+  {id:'service-updates',type:'የአገልግሎት መረጃ',title:'የዲጂታል አገልግሎቶች መረጃ',summary:'የከተማውን ዲጂታል አገልግሎቶች እንዴት መጠቀም እንደሚቻል።',body:'በEKA ፖርታል የሚገኙ አገልግሎቶችን ለመጠቀም ተጠቃሚዎች ተዛማጅ ካርዱን በመክፈት መመሪያውን ማንበብ ይችላሉ። ይህ ክፍል የአገልግሎት ለውጦችንና አዳዲስ መረጃዎችን ለማሳወቅ ይጠቅማል።',image:'assets/mayor-office-building.jpg'},
+  {id:'community',type:'የሕዝብ ተሳትፎ',title:'የማኅበረሰብ ተሳትፎ',summary:'የነዋሪዎች ሀሳብና አስተያየት የሚሰበሰብበት ክፍል።',body:'የነዋሪዎች ሀሳብ፣ ጥያቄ እና አስተያየት ለከተማው እድገት ጠቃሚ ነው። በዚህ ክፍል የሕዝብ ውይይቶችና የተሳትፎ መረጃዎች ይቀርባሉ።',image:'assets/mayor-office-building.jpg'},
+  {id:'job-opportunities',type:'የሥራ መረጃ',title:'የሥራ ዕድል ማስታወቂያዎች',summary:'የሥራ ጥሪዎችና የሥራ ፈላጊ መረጃዎች የሚቀርቡበት ቦታ።',body:'የሥራ ዕድል ማስታወቂያዎች ሲኖሩ የሥራ መደቡ፣ መስፈርቶች፣ የማመልከቻ መንገድና የመጨረሻ ቀን በዚህ ክፍል ይገለጻሉ።',image:'assets/announcement.jpg'},
+  {id:'water-service',type:'የውሃ አገልግሎት',title:'የውሃ አገልግሎት ማሳሰቢያ',summary:'ከውሃ አገልግሎት ጋር የተያያዙ መረጃዎች የሚቀርቡበት ክፍል።',body:'የውሃ አገልግሎት ለውጦች፣ የጥገና ማሳሰቢያዎች ወይም ሌሎች ይፋዊ መረጃዎች ሲኖሩ በዚህ ክፍል ይታያሉ። የተረጋገጠ መረጃ ብቻ ይጨመር።',image:'assets/mayor-office-building.jpg'},
+  {id:'events',type:'ዝግጅትና ስብሰባ',title:'የከተማ ዝግጅቶችና ስብሰባዎች',summary:'የሕዝብ ስብሰባና የከተማ ዝግጅት መረጃ የሚቀርብበት ቦታ።',body:'የከተማው የሕዝብ ስብሰባዎች፣ የማኅበረሰብ ውይይቶች እና የተለያዩ ዝግጅቶች ቀን፣ ቦታና የተሳትፎ መመሪያ በዚህ ክፍል ይገለጻሉ።',image:'assets/announcement.jpg'},
+  {id:'development-projects',type:'የልማት ፕሮጀክት',title:'የልማት ፕሮጀክቶች መረጃ',summary:'የልማት ፕሮጀክቶች ሁኔታና መረጃ የሚቀርብበት ክፍል።',body:'በከተማው የሚከናወኑ የልማት ፕሮጀክቶች ዓላማ፣ የሥራ ደረጃና የሚጠበቀው ውጤት በዚህ ክፍል ሊቀርብ ይችላል። ትክክለኛ ዝርዝር መረጃ ከአስተዳደሩ ሲረጋገጥ ይጨመራል።',image:'assets/mayor-office-building.jpg'}
+ ];
+ const safe=(value)=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const readStore=(key,fallback)=>{try{const value=JSON.parse(localStorage.getItem(key)||'null');return value??fallback}catch(_){return fallback}};
+ const writeStore=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch(_){/* storage may be unavailable */}};
+ const tickerCard=(item)=>'<a class="news-ticker-card" href="#news" data-news-id="'+item.id+'"><span class="news-ticker-photo"><img src="'+item.image+'" alt="" loading="lazy"><img class="ticker-logo" src="assets/eka-logo.jpg" alt="EKA"></span><span class="news-ticker-copy"><span>'+safe(item.type)+'</span><b>'+safe(item.title)+'</b><small>ዝርዝሩን ይመልከቱ　↗</small></span></a>';
+ const gridCard=(item)=>'<article class="news-card"><img src="'+item.image+'" alt="" loading="lazy"><div><span>'+safe(item.type)+'</span><h3>'+safe(item.title)+'</h3><p>'+safe(item.summary)+'</p><a class="news-card-open" href="#news" data-news-id="'+item.id+'">ዝርዝሩን ይመልከቱ　↗</a></div></article>';
+ ticker.innerHTML=items.map(tickerCard).join('')+items.map(tickerCard).join('');
+ newsGrid.innerHTML=items.map(gridCard).join('');
+ const openArticle=(id)=>{
+  const item=items.find(entry=>entry.id===id);if(!item)return;
+  const likes=readStore('ekaNewsLikes',{}),comments=readStore('ekaNewsComments',{});
+  const list=Array.isArray(comments[id])?comments[id]:[];
+  const liked=!!likes[id];
+  detail.innerHTML='<div class="news-detail-top"><button class="news-back-button" type="button" id="newsDetailBack">← ወደ ዜናዎች ተመለስ</button><div class="news-detail-brand"><img src="assets/eka-logo.jpg" alt="EKA"><span>ENEWARI CITY ADMINISTRATION</span></div></div><div class="news-detail-layout"><img class="news-detail-image" src="'+item.image+'" alt=""><div class="news-detail-copy"><span>'+safe(item.type)+'</span><h3>'+safe(item.title)+'</h3><p>'+safe(item.body)+'</p><div class="news-interactions"><button class="news-like-button '+(liked?'is-liked':'')+'" type="button" id="newsLikeButton" aria-pressed="'+liked+'">'+(liked?'♥ ወደድኩት':'♡ ላይክ')+' <b id="newsLikeCount">'+(Number(readStore('ekaNewsLikeCounts',{})[id])||0)+'</b></button><span class="news-comment-count">💬 '+list.length+' አስተያየት</span></div><div class="news-comments"><h4>አስተያየቶች</h4><div class="news-comment-list" id="newsCommentList">'+(list.length?list.map(entry=>'<div class="news-comment-item"><small>ጎብኚ</small>'+safe(entry.text)+'</div>').join(''):'<div class="news-comment-empty">እስካሁን አስተያየት የለም።</div>')+'</div><form class="news-comment-form" id="newsCommentForm"><textarea id="newsCommentText" maxlength="500" placeholder="አስተያየትዎን ይጻፉ..." required></textarea><button type="submit">አስተያየት ላክ</button></form></div></div></div><p class="news-demo-note">ማሳሰቢያ፦ ላይክና አስተያየቶች በዚህ መሣሪያ/አሳሽ ላይ ብቻ ይቀመጣሉ፤ ለሁሉም ተጠቃሚዎች እንዲታዩ የአገልጋይ ግንኙነት ያስፈልጋል።</p>';
+  detail.hidden=false;
+  document.getElementById('newsDetailBack').addEventListener('click',()=>{detail.hidden=true;newsGrid.scrollIntoView({behavior:'smooth',block:'start'})});
+  document.getElementById('newsLikeButton').addEventListener('click',()=>{
+   const current=readStore('ekaNewsLikes',{}),counts=readStore('ekaNewsLikeCounts',{});
+   current[id]=!current[id];counts[id]=Math.max(0,(Number(counts[id])||0)+(current[id]?1:-1));
+   writeStore('ekaNewsLikes',current);writeStore('ekaNewsLikeCounts',counts);
+   openArticle(id);
+  });
+  document.getElementById('newsCommentForm').addEventListener('submit',event=>{
+   event.preventDefault();const field=document.getElementById('newsCommentText'),text=field.value.trim();if(!text)return;
+   const all=readStore('ekaNewsComments',{});if(!Array.isArray(all[id]))all[id]=[];
+   all[id].push({text:text.slice(0,500),createdAt:new Date().toISOString()});writeStore('ekaNewsComments',all);openArticle(id);
+  });
+  detail.scrollIntoView({behavior:'smooth',block:'start'});
+ };
+ document.addEventListener('click',event=>{
+  const link=event.target.closest('[data-news-id]');if(!link)return;
+  event.preventDefault();openArticle(link.dataset.newsId);
+ });
+})();
+
 /* EKA Smart Assistant: guided service information + optional device speech */
 (()=>{
  const launcher=document.getElementById('assistantLauncher'),panel=document.getElementById('assistantPanel');
