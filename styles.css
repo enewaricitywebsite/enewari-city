@@ -187,3 +187,31 @@ body.service-open .site-header{position:sticky;top:0;z-index:50}
  .institution-details summary{font-size:10px}
  .institution-sector li{font-size:10px}
 }
+
+
+/* EKA notification center */
+.notification-bell{position:relative;display:grid;place-items:center;width:42px;height:42px;margin-left:auto;margin-right:10px;border:1px solid #dce8f5;border-radius:50%;background:#f5faff;color:#0757a6;font-size:19px;cursor:pointer}
+.notification-bell span{position:absolute;top:-4px;right:-5px;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;border-radius:20px;background:#e43d50;color:#fff;font:800 10px Arial;border:2px solid #fff}
+.notification-panel{position:fixed;z-index:10020;top:92px;right:max(18px,calc((100vw - 1180px)/2));width:min(390px,calc(100vw - 24px));max-height:min(76vh,650px);overflow:hidden;display:flex;flex-direction:column;background:#fff;border:1px solid #dce8f5;border-radius:17px;box-shadow:0 18px 55px #102f5030}
+.notification-panel[hidden]{display:none}
+.notification-panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 17px;border-bottom:1px solid #e8eff6}
+.notification-panel-head b{display:block;color:#0757a6;font-size:14px}
+.notification-panel-head small{display:block;margin-top:4px;color:#8294a6;font-size:10px}
+.notification-panel-head>button{width:30px;height:30px;border:0;border-radius:50%;background:#f0f5fa;color:#49647e;font-size:20px}
+.notification-filter{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid #edf2f7;overflow:auto}
+.notification-filter button{flex:none;padding:7px 11px;border:1px solid #dce8f5;border-radius:18px;background:#fff;color:#55718d;font:700 10px inherit}
+.notification-filter button.active{background:#eaf5ff;border-color:#b9d9f2;color:#0757a6}
+.notification-list{overflow:auto;padding:8px 12px;min-height:120px}
+.notification-item{display:flex;gap:10px;padding:12px 8px;border-bottom:1px solid #eef2f6;text-decoration:none;color:inherit}
+.notification-item.unread{background:#f5faff}
+.notification-item-icon{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#eaf5ff;color:#0878c5;font-size:16px}
+.notification-item-content{min-width:0;flex:1}
+.notification-item-content b{display:block;color:#164b7b;font-size:11px;line-height:1.6}
+.notification-item-content p{margin:4px 0;color:#617991;font-size:10px;line-height:1.7}
+.notification-item-content small{color:#91a0af;font-size:9px}
+.notification-unread-dot{width:7px;height:7px;flex:none;margin:7px 3px 0;border-radius:50%;background:#1684ce}
+.notification-empty{padding:25px 10px;text-align:center;color:#8294a6;font-size:11px;line-height:1.8}
+.notification-panel-foot{padding:12px 14px;border-top:1px solid #e8eff6;background:#fbfdff}
+.notification-panel-foot button{width:100%;padding:10px;border:0;border-radius:10px;background:#0757a6;color:#fff;font:800 11px inherit}
+.notification-panel-foot small{display:block;margin-top:7px;color:#8294a6;font-size:9px;line-height:1.6}
+@media(max-width:760px){.notification-panel{top:78px;right:12px}.notification-bell{margin-left:auto;margin-right:8px;width:38px;height:38px}.site-header .header-inner{gap:6px}.notification-panel-foot button{min-height:40px}}
