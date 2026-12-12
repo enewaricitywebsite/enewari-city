@@ -33,7 +33,7 @@ async function api(path,options={}){
  return result.data||[];
 }
 function status(id,msg,ok=false){const el=$(id);el.textContent=msg;el.style.color=ok?"#087a4b":"#b42318";}
-async function activate(session){const user=session?.user||session?.session?.user||session;if(!user?.id)throw new Error("የተጠቃሚ መለያ ማረጋገጥ አልተቻለም።");currentUser=user;const rows=await api("admin_users?select=id,email,display_name,role,is_active&auth_user_id=eq."+encodeURIComponent(user.id)+"&is_active=eq.true&limit=1");if(!rows?.length){$("authStatus").textContent="መለያዎ ተፈጥሯል፣ ግን የአድሚን ፈቃድ ገና አልተሰጠውም። የፈቃድ ማረጋገጫ ከተደረገ በኋላ ይግቡ።";$("authStatus").style.color="#b45309";return;}currentRole=rows[0].role;$("authCard").hidden=true;$("dashboard").hidden=false;$("adminUserName").textContent=rows[0].display_name||user.name||user.email;$("adminUserRole").textContent="የሥራ ድርሻ፦ "+currentRole;await Promise.all([loadPosts(),loadNotices(),loadSubmissions()]);if(typeof applyAdminLanguage==="function")applyAdminLanguage(adminLanguage);}
+async function activate(session){const user=session?.user||session?.session?.user||session;if(!user?.id)throw new Error("የተጠቃሚ መለያ ማረጋገጥ አልተቻለም።");currentUser=user;const rows=await api("admin_users?select=id,email,display_name,role,is_active&auth_user_id=eq."+encodeURIComponent(user.id)+"&is_active=eq.true&limit=1");if(!rows?.length){$("authStatus").textContent="መለያዎ ተፈጥሯል፣ ግን የአድሚን ፈቃድ ገና አልተሰጠውም። የፈቃድ ማረጋገጫ ከተደረገ በኋላ ይግቡ።";$("authStatus").style.color="#b45309";return;}currentRole=rows[0].role;$("authCard").hidden=true;$("dashboard").hidden=false;$("adminUserName").textContent=rows[0].display_name||user.name||user.email;$("adminUserRole").textContent="የሥራ ድርሻ፦ "+currentRole;await Promise.all([loadPosts(),loadNotices(),loadSubmissions(),loadMetrics()]);if(typeof applyAdminLanguage==="function")applyAdminLanguage(adminLanguage);}
 async function login(){const f=$("authForm");status("authStatus","በመግባት ላይ…",true);try{const r=await auth.signIn.email({email:f.elements.email.value.trim(),password:f.elements.password.value});if(r.error)throw new Error(r.error.message||"መግባት አልተሳካም።");const s=await auth.getSession();await activate(s.data);}catch(e){status("authStatus",e.message||"መግባት አልተሳካም።");}}
 $("authForm").addEventListener("submit",e=>{e.preventDefault();login();});
 function showAuthForm(which){$("authForm").hidden=which!=="login";$("forgotPasswordForm").hidden=which!=="forgot";$("resetPasswordForm").hidden=which!=="reset";$("authStatus").textContent="";}
@@ -50,6 +50,22 @@ async function loadPosts(){const box=$("postsList");box.innerHTML='<p class="adm
 async function savePost(publish){const f=$("postForm");if(!f.reportValidity())return;const image=f.elements.imageUrl.value.trim();const payload={title:f.elements.title.value.trim(),body:f.elements.body.value.trim(),category:f.elements.category.value,image_keys:image?[image]:[],status:publish?"published":"draft",author_email:currentUser.email||null,published_at:publish?new Date().toISOString():null};status("postStatus","ልጥፉ በማስቀመጥ ላይ…",true);try{await api("news_posts",{method:"POST",body:JSON.stringify(payload)});f.reset();status("postStatus",publish?"ልጥፉ በተሳካ ሁኔታ ታትሟል።":"ልጥፉ እንደ ረቂቅ ተቀምጧል።",true);await loadPosts();}catch(e){status("postStatus",e.message);}}
 $("postForm").addEventListener("submit",e=>{e.preventDefault();savePost(true);});$("saveDraftButton").addEventListener("click",()=>savePost(false));
 $("postsList").addEventListener("click",async e=>{const b=e.target.closest("[data-post-action]");if(!b)return;const id=b.dataset.id,action=b.dataset.postAction;try{if(action==="delete"){if(!confirm("ይህን ልጥፍ ለመሰረዝ እርግጠኛ ነዎት?"))return;await api("news_posts?id=eq."+id,{method:"DELETE"});}else{const publish=action==="publish";await api("news_posts?id=eq."+id,{method:"PATCH",body:JSON.stringify({status:publish?"published":"draft",published_at:publish?new Date().toISOString():null,updated_at:new Date().toISOString()})});}await loadPosts();}catch(err){alert(err.message);}});
+
+async function loadMetrics(){
+ const ids=["metricVisits","metricOnline","metricLikes","metricComments"];
+ ids.forEach(id=>{if($(id))$(id).textContent="…";});
+ try{
+  const rows=await api("admin_site_metrics?select=total_visits,online_now,total_likes,total_comments&limit=1");
+  const m=rows[0]||{};
+  $("metricVisits").textContent=Number(m.total_visits||0).toLocaleString();
+  $("metricOnline").textContent=Number(m.online_now||0).toLocaleString();
+  $("metricLikes").textContent=Number(m.total_likes||0).toLocaleString();
+  $("metricComments").textContent=Number(m.total_comments||0).toLocaleString();
+  $("metricsUpdated").textContent="የመጨረሻ ማደሻ፦ "+new Date().toLocaleTimeString("am-ET");
+ }catch(e){$("metricsUpdated").textContent="መረጃ መጫን አልተቻለም፦ "+(e.message||"");ids.forEach(id=>{if($(id))$(id).textContent="—";});}
+}
+$("refreshMetrics")?.addEventListener("click",loadMetrics);
+
 async function loadNotices(){const box=$("noticesList");box.innerHTML='<p class="admin-empty">በመጫን ላይ…</p>';try{const rows=await api("notifications?select=id,title,body,category,is_published,created_at&order=created_at.desc&limit=40");box.innerHTML="";if(!rows.length){box.innerHTML='<p class="admin-empty">ማሳወቂያ የለም።</p>';return;}rows.forEach(x=>{const el=document.createElement("article");el.className="admin-record";el.innerHTML='<h3>'+esc(x.title)+'</h3><small>'+esc(x.category)+' · '+(x.is_published?"ታትሟል":"ረቂቅ")+'</small><p>'+esc(x.body)+'</p>';box.appendChild(el);});}catch(e){box.textContent=e.message;}}
 $("noticeForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget;if(!f.reportValidity())return;status("noticeStatus","በማስቀመጥ ላይ…",true);try{await api("notifications",{method:"POST",body:JSON.stringify({title:f.elements.title.value.trim(),body:f.elements.body.value.trim(),category:f.elements.category.value,target_url:f.elements.target_url.value.trim()||null,audience:"all",is_published:true,published_at:new Date().toISOString()})});f.reset();status("noticeStatus","ማሳወቂያው ታትሟል።",true);await loadNotices();}catch(err){status("noticeStatus",err.message);}});
 async function loadSubmissions(){const box=$("submissionsList");box.innerHTML='<p class="admin-empty">በመጫን ላይ…</p>';try{const rows=await api("user_submissions?select=id,tracking_code,service_key,full_name,phone,email,subject,message,status,admin_reply,created_at&order=created_at.desc&limit=100");box.innerHTML="";if(!rows.length){box.innerHTML='<p class="admin-empty">ጥያቄዎች ገና አልተቀበሉም።</p>';return;}rows.forEach(x=>{const el=document.createElement("article");el.className="admin-record";el.innerHTML='<h3>'+esc(x.full_name)+' · '+esc(x.service_key)+'</h3><small>'+esc(x.tracking_code)+' · '+esc(x.phone||x.email||"")+' · '+esc(x.status)+'</small><p>'+esc(x.subject||"")+'<br>'+esc(x.message)+'</p><textarea data-reply="'+x.id+'" placeholder="የአስተዳደር ምላሽ">'+esc(x.admin_reply||"")+'</textarea><div class="admin-record-actions"><select data-status="'+x.id+'"><option value="received">ተቀብሏል</option><option value="reviewing">በግምገማ ላይ</option><option value="in_progress">በሂደት ላይ</option><option value="answered">ተመልሷል</option><option value="closed">ተዘግቷል</option></select><button data-save-sub="'+x.id+'">ለውጡን አስቀምጥ</button></div>';box.appendChild(el);el.querySelector("select").value=x.status;});}catch(e){box.textContent=e.message;}}
@@ -137,7 +153,7 @@ document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click
  const key=btn.dataset.tab;
  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===btn));
  ["posts","notices","submissions","cards"].forEach(k=>{const panel=$("tab-"+k);if(panel)panel.hidden=k!==key;});
- if(key==="cards")loadCards();
+ if(key==="cards")loadCards();if(key==="notices")loadMetrics();
 }));
 
 
