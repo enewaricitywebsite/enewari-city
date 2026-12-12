@@ -8,7 +8,7 @@ let currentUser=null,currentRole=null,authToken=null;
 async function getToken(){const r=await auth.token();if(r.error||!r.data?.token)throw new Error(r.error?.message||"የመግቢያ ቶከን ማግኘት አልተቻለም።");authToken=r.data.token;return authToken;}
 async function api(path,options={}){const token=authToken||await getToken();const response=await fetch(API_URL+"/"+path,{...options,headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json","Prefer":"return=representation",...(options.headers||{})}});const raw=await response.text();let data;try{data=raw?JSON.parse(raw):null}catch{data=raw}if(!response.ok)throw new Error(data?.message||data?.details||data?.hint||("HTTP "+response.status));return data;}
 function status(id,msg,ok=false){const el=$(id);el.textContent=msg;el.style.color=ok?"#087a4b":"#b42318";}
-async function activate(session){const user=session?.user||session;if(!user?.id)throw new Error("የተጠቃሚ መለያ ማረጋገጥ አልተቻለም።");currentUser=user;authToken=null;await getToken();const rows=await api("admin_users?select=id,email,display_name,role,is_active&auth_user_id=eq."+encodeURIComponent(user.id)+"&is_active=eq.true&limit=1");if(!rows?.length){$("authStatus").textContent="መለያዎ ተፈጥሯል፣ ግን የአድሚን ፈቃድ ገና አልተሰጠውም። የፈቃድ ማረጋገጫ ከተደረገ በኋላ ይግቡ።";$("authStatus").style.color="#b45309";return;}currentRole=rows[0].role;$("authCard").hidden=true;$("dashboard").hidden=false;$("adminUserName").textContent=rows[0].display_name||user.name||user.email;$("adminUserRole").textContent="የሥራ ድርሻ፦ "+currentRole;await Promise.all([loadPosts(),loadNotices(),loadSubmissions()]);}
+async function activate(session){const user=session?.user||session;if(!user?.id)throw new Error("የተጠቃሚ መለያ ማረጋገጥ አልተቻለም።");currentUser=user;authToken=null;await getToken();const rows=await api("admin_users?select=id,email,display_name,role,is_active&auth_user_id=eq."+encodeURIComponent(user.id)+"&is_active=eq.true&limit=1");if(!rows?.length){$("authStatus").textContent="መለያዎ ተፈጥሯል፣ ግን የአድሚን ፈቃድ ገና አልተሰጠውም። የፈቃድ ማረጋገጫ ከተደረገ በኋላ ይግቡ።";$("authStatus").style.color="#b45309";return;}currentRole=rows[0].role;$("authCard").hidden=true;$("dashboard").hidden=false;$("adminUserName").textContent=rows[0].display_name||user.name||user.email;$("adminUserRole").textContent="የሥራ ድርሻ፦ "+currentRole;await Promise.all([loadPosts(),loadNotices(),loadSubmissions()]);if(typeof applyAdminLanguage==="function")applyAdminLanguage(adminLanguage);}
 async function login(){const f=$("authForm");status("authStatus","በመግባት ላይ…",true);try{const r=await auth.signIn.email({email:f.elements.email.value.trim(),password:f.elements.password.value});if(r.error)throw new Error(r.error.message||"መግባት አልተሳካም።");const s=await auth.getSession();await activate(s.data?.session||s.data);}catch(e){status("authStatus",e.message||"መግባት አልተሳካም።");}}
 $("authForm").addEventListener("submit",e=>{e.preventDefault();login();});
 function showAuthForm(which){$("authForm").hidden=which!=="login";$("forgotPasswordForm").hidden=which!=="forgot";$("resetPasswordForm").hidden=which!=="reset";$("authStatus").textContent="";}
@@ -114,3 +114,51 @@ document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click
  ["posts","notices","submissions","cards"].forEach(k=>{const panel=$("tab-"+k);if(panel)panel.hidden=k!==key;});
  if(key==="cards")loadCards();
 }));
+
+
+// Post editing, notification lifecycle controls and language refresh
+loadPosts=async function(){
+ const box=$("postsList");box.innerHTML='<p class="admin-empty">በመጫን ላይ…</p>';
+ try{const rows=await api("news_posts?select=id,title,body,category,status,created_at&order=created_at.desc&limit=100");box.innerHTML="";
+ if(!rows.length){box.innerHTML='<p class="admin-empty">ገና ልጥፍ የለም።</p>';return;}
+ rows.forEach(x=>{const el=document.createElement("article");el.className="admin-record";el.innerHTML='<h3>'+esc(x.title)+'</h3><small>'+esc(x.category)+' · '+esc(x.status)+' · '+(x.created_at?new Date(x.created_at).toLocaleString(adminLanguage==="en"?"en-US":"am-ET"):"")+'</small><p>'+esc(x.body)+'</p><div class="admin-record-actions"><button type="button" data-edit-post="'+x.id+'">አስተካክል / Edit</button><button data-post-action="publish" data-id="'+x.id+'">አትም / Publish</button><button data-post-action="draft" data-id="'+x.id+'">ረቂቅ / Draft</button><button data-post-action="delete" data-id="'+x.id+'">ሰርዝ / Delete</button></div>';box.appendChild(el);});
+ box.__rows=rows;
+ }catch(e){box.textContent=e.message;}
+};
+$("postsList")?.addEventListener("click",e=>{
+ const b=e.target.closest("[data-edit-post]");if(!b)return;
+ const x=$("postsList").__rows?.find(r=>String(r.id)===b.dataset.editPost);if(!x)return;
+ const f=$("postForm");f.elements.postId.value=x.id;f.elements.title.value=x.title;f.elements.body.value=x.body;f.elements.category.value=x.category;
+ f.scrollIntoView({behavior:"smooth",block:"start"});status("postStatus",adminLanguage==="en"?"Editing selected post":"የተመረጠውን ልጥፍ እያስተካከሉ ነው።",true);
+});
+savePost=async function(publish){
+ const f=$("postForm");if(!f.reportValidity())return;
+ const image=f.elements.imageUrl.value.trim(),id=f.elements.postId.value;
+ const payload={title:f.elements.title.value.trim(),body:f.elements.body.value.trim(),category:f.elements.category.value,image_keys:image?[image]:[],status:publish?"published":"draft",author_email:currentUser.email||null,published_at:publish?new Date().toISOString():null,updated_at:new Date().toISOString()};
+ status("postStatus",adminLanguage==="en"?"Saving post…":"ልጥፉ በማስቀመጥ ላይ…",true);
+ try{await api(id?"news_posts?id=eq."+encodeURIComponent(id):"news_posts",{method:id?"PATCH":"POST",body:JSON.stringify(payload)});f.reset();f.elements.postId.value="";status("postStatus",adminLanguage==="en"?"Post saved successfully":"ልጥፉ በተሳካ ሁኔታ ተቀምጧል።",true);await loadPosts();}
+ catch(e){status("postStatus",e.message);}
+};
+loadNotices=async function(){
+ const box=$("noticesList");box.innerHTML='<p class="admin-empty">በመጫን ላይ…</p>';
+ try{const rows=await api("notifications?select=id,title,body,category,target_url,is_published,created_at&order=created_at.desc&limit=100");box.innerHTML="";
+ if(!rows.length){box.innerHTML='<p class="admin-empty">ማሳወቂያ የለም።</p>';return;}
+ rows.forEach(x=>{const el=document.createElement("article");el.className="admin-record";el.innerHTML='<h3>'+esc(x.title)+'</h3><small>'+esc(x.category)+' · '+(x.is_published?"ታትሟል / Published":"ረቂቅ / Draft")+'</small><p>'+esc(x.body)+'</p><div class="admin-record-actions"><button type="button" data-edit-notice="'+x.id+'">አስተካክል / Edit</button><button type="button" data-toggle-notice="'+x.id+'" data-published="'+String(x.is_published)+'">'+(x.is_published?"ደብቅ / Unpublish":"አትም / Publish")+'</button><button type="button" data-delete-notice="'+x.id+'">ሰርዝ / Delete</button></div>';box.appendChild(el);});
+ box.__rows=rows;
+ }catch(e){box.textContent=e.message;}
+};
+$("noticesList")?.addEventListener("click",async e=>{
+ const edit=e.target.closest("[data-edit-notice]"),toggle=e.target.closest("[data-toggle-notice]"),del=e.target.closest("[data-delete-notice]");
+ if(edit){const x=$("noticesList").__rows?.find(r=>String(r.id)===edit.dataset.editNotice);if(!x)return;const f=$("noticeForm");f.elements.noticeId.value=x.id;f.elements.title.value=x.title;f.elements.body.value=x.body;f.elements.category.value=x.category;f.elements.target_url.value=x.target_url||"";f.scrollIntoView({behavior:"smooth",block:"start"});return;}
+ if(toggle){const publish=toggle.dataset.published!=="true";try{await api("notifications?id=eq."+encodeURIComponent(toggle.dataset.toggleNotice),{method:"PATCH",body:JSON.stringify({is_published:publish,published_at:publish?new Date().toISOString():null})});await loadNotices();}catch(err){alert(err.message);}return;}
+ if(del){if(!confirm("ይህን ማሳወቂያ ለመሰረዝ እርግጠኛ ነዎት?"))return;try{await api("notifications?id=eq."+encodeURIComponent(del.dataset.deleteNotice),{method:"DELETE"});await loadNotices();}catch(err){alert(err.message);}}
+});
+const oldNoticeForm=$("noticeForm");
+if(oldNoticeForm){const fresh=oldNoticeForm.cloneNode(true);oldNoticeForm.replaceWith(fresh);fresh.addEventListener("submit",async e=>{
+ e.preventDefault();if(!fresh.reportValidity())return;
+ const id=fresh.elements.noticeId.value;
+ const payload={title:fresh.elements.title.value.trim(),body:fresh.elements.body.value.trim(),category:fresh.elements.category.value,target_url:fresh.elements.target_url.value.trim()||null,audience:"all",is_published:true,published_at:new Date().toISOString()};
+ status("noticeStatus",adminLanguage==="en"?"Saving notification…":"ማሳወቂያው በማስቀመጥ ላይ…",true);
+ try{await api(id?"notifications?id=eq."+encodeURIComponent(id):"notifications",{method:id?"PATCH":"POST",body:JSON.stringify(payload)});fresh.reset();fresh.elements.noticeId.value="";status("noticeStatus",adminLanguage==="en"?"Notification saved":"ማሳወቂያው ተቀምጧል።",true);await loadNotices();}
+ catch(err){status("noticeStatus",err.message);}
+});}
