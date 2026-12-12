@@ -203,3 +203,89 @@ if(oldNoticeForm){const fresh=oldNoticeForm.cloneNode(true);oldNoticeForm.replac
  try{await api(id?"notifications?id=eq."+encodeURIComponent(id):"notifications",{method:id?"PATCH":"POST",body:JSON.stringify(payload)});fresh.reset();fresh.elements.noticeId.value="";status("noticeStatus",adminLanguage==="en"?"Notification saved":"ማሳወቂያው ተቀምጧል።",true);await loadNotices();}
  catch(err){status("noticeStatus",err.message);}
 });}
+
+
+const EKA_JOB_API="https://br-orange-darkness-awm2ak5f-ekajobs.compute.c-12.us-east-1.aws.neon.tech/";
+async function getJobAdminToken(){
+ let r=await auth.token();let t=r?.data?.token||r?.token;
+ if(!t){const s=await auth.getSession();t=s?.data?.session?.token||s?.data?.session?.access_token||s?.data?.token;}
+ if(!t)throw new Error("የአድሚን የደህንነት ቶከን አልተገኘም።");
+ return t;
+}
+async function jobFunction(path,options){
+ const token=await getJobAdminToken(),response=await fetch(EKA_JOB_API+path,{...options,headers:{...(options?.headers||{}),Authorization:"Bearer "+token}});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||data.error)throw new Error(data.error||"የአገልጋይ ጥያቄው አልተሳካም።");
+ return data;
+}
+async function loadJobPosts(){
+ const box=$("jobPostsList");if(!box)return;box.innerHTML='<p class="admin-empty">በመጫን ላይ…</p>';
+ try{
+  const rows=await api("job_postings?select=id,title_am,title_en,deadline_at,is_published,image_url,created_at&order=created_at.desc&limit=100");
+  box.innerHTML="";if(!rows.length){box.innerHTML='<p class="admin-empty">የቅጥር ማስታወቂያ ገና አልተለጠፈም።</p>';return;}
+  rows.forEach(x=>{const el=document.createElement("article");el.className="admin-record";
+   const expired=new Date(x.deadline_at).getTime()<=Date.now();
+   el.innerHTML='<h3>'+esc(x.title_am)+' <small>/ '+esc(x.title_en)+'</small></h3><small>'+esc(new Date(x.deadline_at).toLocaleString("am-ET"))+' · '+(expired?"ጊዜው አልቋል":x.is_published?"ታትሟል":"ረቂቅ")+'</small>'+(x.image_url?'<p><a href="'+esc(x.image_url)+'" target="_blank" rel="noopener">የማስታወቂያ ፎቶ ይመልከቱ</a></p>':"")+'<div class="admin-record-actions"><button type="button" data-edit-job="'+esc(x.id)+'">አስተካክል / Edit</button><button type="button" data-toggle-job="'+esc(x.id)+'" data-published="'+String(x.is_published)+'">'+(x.is_published?"ደብቅ / Unpublish":"አትም / Publish")+'</button><button type="button" data-delete-job="'+esc(x.id)+'">ሰርዝ / Delete</button></div>';
+   box.appendChild(el);
+  });box.__rows=rows;
+ }catch(e){box.textContent=e.message;}
+}
+async function loadJobApplications(){
+ const box=$("jobApplicationsList");if(!box)return;box.innerHTML='<p class="admin-empty">በመጫን ላይ…</p>';
+ try{
+  const filter=$("jobApplicationFilter")?.value||"all",suffix=filter==="all"?"":"&status=eq."+encodeURIComponent(filter);
+  const rows=await api("job_applications?select=id,tracking_code,job_id,full_name,sex,age,education_level,birth_place,zone,woreda,kebele,phone,email,unemployment_letter_key,identity_document_key,education_document_key,status,admin_notes,created_at&order=created_at.desc&limit=200"+suffix);
+  box.innerHTML="";if(!rows.length){box.innerHTML='<p class="admin-empty">ገና የቅጥር ማመልከቻ አልተቀበለም።</p>';return;}
+  rows.forEach(x=>{const el=document.createElement("article");el.className="admin-record job-applicant-record";
+   el.innerHTML='<h3>'+esc(x.full_name)+'</h3><small>'+esc(x.tracking_code)+' · '+esc(new Date(x.created_at).toLocaleString("am-ET"))+'</small><div class="job-applicant-details"><span>ጾታ፦ '+esc(x.sex)+'</span><span>ዕድሜ፦ '+esc(x.age)+'</span><span>ትምህርት፦ '+esc(x.education_level)+'</span><span>ትውልድ፦ '+esc(x.birth_place)+'</span><span>ዞን፦ '+esc(x.zone)+'</span><span>ወረዳ፦ '+esc(x.woreda)+'</span><span>ቀበሌ፦ '+esc(x.kebele)+'</span><span>ስልክ፦ '+esc(x.phone)+'</span><span>ኢሜይል፦ '+esc(x.email||"—")+'</span></div><div class="job-doc-actions"><button type="button" data-job-doc="'+esc(x.unemployment_letter_key)+'">የሥራ አጥ ደብዳቤ አውርድ</button><button type="button" data-job-doc="'+esc(x.identity_document_key)+'">መታወቂያ አውርድ</button><button type="button" data-job-doc="'+esc(x.education_document_key)+'">የትምህርት ማስረጃ አውርድ</button></div><label>የአመልካች ሁኔታ<select data-job-status="'+esc(x.id)+'"><option value="received">አዲስ</option><option value="reviewing">በግምገማ ላይ</option><option value="shortlisted">ወደ ቀጣይ ዙር የተመረጠ</option><option value="rejected">አልተመረጠም</option><option value="accepted">ተቀጥሯል</option></select></label><label>የአድሚን ማስታወሻ<textarea data-job-notes="'+esc(x.id)+'" rows="2">'+esc(x.admin_notes||"")+'</textarea></label><div class="admin-record-actions"><button type="button" data-save-job-app="'+esc(x.id)+'">ሁኔታውን አስቀምጥ</button></div>';
+   box.appendChild(el);el.querySelector("[data-job-status]").value=x.status;
+  });
+ }catch(e){box.textContent=e.message;}
+}
+$("jobPostForm")?.addEventListener("submit",async e=>{
+ e.preventDefault();const f=e.currentTarget;if(!f.reportValidity())return;
+ const deadline=new Date(f.elements.deadline_at.value);if(!Number.isFinite(deadline.getTime())||deadline.getTime()<=Date.now()){status("jobPostStatus","የመጨረሻ ቀኑ ወደፊት ያለ ቀን መሆን አለበት።");return;}
+ const button=f.querySelector('button[type="submit"]');button.disabled=true;status("jobPostStatus","ማስታወቂያው በማስቀመጥ ላይ…",true);
+ try{
+  let imageUrl=f.elements.imageUrl.value.trim();const file=f.elements.image.files[0];
+  if(file){if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)throw new Error("ፎቶው JPG/PNG/WEBP እና ከ5MB በታች መሆን አለበት።");const fd=new FormData();fd.append("image",file);const uploaded=await jobFunction("job-image",{method:"POST",body:fd});imageUrl=uploaded.imageUrl;}
+  const id=f.elements.jobPostId.value,publish=f.elements.is_published.checked;
+  const payload={title_am:f.elements.title_am.value.trim(),title_en:f.elements.title_en.value.trim(),body_am:f.elements.body_am.value.trim(),body_en:f.elements.body_en.value.trim(),image_url:imageUrl||null,deadline_at:deadline.toISOString(),is_published:publish,published_at:publish?new Date().toISOString():null,updated_at:new Date().toISOString()};
+  await api(id?"job_postings?id=eq."+encodeURIComponent(id):"job_postings",{method:id?"PATCH":"POST",body:JSON.stringify(payload)});
+  f.reset();f.elements.jobPostId.value="";f.elements.imageUrl.value="";status("jobPostStatus","የቅጥር ማስታወቂያው ተቀምጧል።",true);await loadJobPosts();
+ }catch(err){status("jobPostStatus",err.message||"ማስቀመጥ አልተሳካም።");}
+ finally{button.disabled=false;}
+});
+$("jobPostReset")?.addEventListener("click",()=>{$("jobPostForm").reset();$("jobPostForm").elements.jobPostId.value="";$("jobPostForm").elements.imageUrl.value="";$("jobPostStatus").textContent="";});
+$("jobPostsList")?.addEventListener("click",async e=>{
+ const edit=e.target.closest("[data-edit-job]"),toggle=e.target.closest("[data-toggle-job]"),del=e.target.closest("[data-delete-job]");
+ if(edit){const x=$("jobPostsList").__rows?.find(r=>String(r.id)===edit.dataset.editJob);if(!x)return;const f=$("jobPostForm");f.elements.jobPostId.value=x.id;f.elements.title_am.value=x.title_am;f.elements.title_en.value=x.title_en;f.elements.body_am.value=x.body_am;f.elements.body_en.value=x.body_en;f.elements.imageUrl.value=x.image_url||"";const d=new Date(x.deadline_at);f.elements.deadline_at.value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);f.elements.is_published.checked=!!x.is_published;f.scrollIntoView({behavior:"smooth",block:"start"});return;}
+ if(toggle){try{await api("job_postings?id=eq."+encodeURIComponent(toggle.dataset.toggleJob),{method:"PATCH",body:JSON.stringify({is_published:toggle.dataset.published!=="true",published_at:toggle.dataset.published!=="true"?new Date().toISOString():null,updated_at:new Date().toISOString()})});await loadJobPosts();}catch(err){alert(err.message);}return;}
+ if(del){if(!confirm("ይህን የቅጥር ማስታወቂያ ለመሰረዝ እርግጠኛ ነዎት? ማመልከቻ ካለበት መሰረዝ አይቻልም።"))return;try{await api("job_postings?id=eq."+encodeURIComponent(del.dataset.deleteJob),{method:"DELETE"});await loadJobPosts();}catch(err){alert(err.message);}}
+});
+$("jobApplicationFilter")?.addEventListener("change",loadJobApplications);
+$("jobApplicationsList")?.addEventListener("click",async e=>{
+ const doc=e.target.closest("[data-job-doc]"),save=e.target.closest("[data-save-job-app]");
+ if(doc){try{const result=await jobFunction("document-download",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:doc.dataset.jobDoc})});window.open(result.url,"_blank","noopener");}catch(err){alert(err.message);}return;}
+ if(save){const id=save.dataset.saveJobApp,el=save.closest(".admin-record"),statusValue=el.querySelector("[data-job-status]").value,notes=el.querySelector("[data-job-notes]").value;try{await api("job_applications?id=eq."+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({status:statusValue,admin_notes:notes,updated_at:new Date().toISOString()})});save.textContent="ተቀምጧል ✓";}catch(err){alert(err.message);}}
+});
+document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>{
+ const key=btn.dataset.tab,panel=$("tab-jobs");if(panel)panel.hidden=key!=="jobs";
+ if(key==="jobs"){loadJobPosts();loadJobApplications();}
+}));
+Object.assign(adminTranslations,{
+ "የቅጥር ማስታወቂያ":"Recruitment Notices",
+ "የቅጥር ማስታወቂያ አስተዳደር":"Recruitment Management",
+ "የሥራ መረጃ፣ ፎቶና የመጨረሻ ቀን ያስገቡ። ቀኑ ሲያልፍ ማስታወቂያው በዋናው ገጽ ላይ በራሱ ይደበቃል።":"Enter vacancy details, a photo and the deadline. The notice automatically disappears from the homepage after the deadline.",
+ "የማስታወቂያ ርዕስ (አማርኛ)":"Vacancy title (Amharic)",
+ "ሙሉ የሥራ መረጃ (አማርኛ)":"Full vacancy details (Amharic)",
+ "የማስታወቂያ ፎቶ (JPG/PNG/WEBP፣ ከ5MB በታች)":"Notice photo (JPG/PNG/WEBP, under 5 MB)",
+ "የማመልከቻ መጨረሻ ቀንና ሰዓት":"Application deadline",
+ "በዋናው ገጽ ላይ አትም":"Publish on homepage",
+ "ማስታወቂያውን አስቀምጥ / አትም":"Save / Publish vacancy",
+ "የተለጠፉና ረቂቅ ማስታወቂያዎች":"Published and draft vacancies",
+ "የተመዘገቡ አመልካቾች":"Registered Applicants",
+ "የግል መረጃና የተያያዙ ሰነዶች ለአድሚን ብቻ ይታያሉ።":"Personal details and attached documents are visible only to admins.",
+ "የማመልከቻ ሁኔታ":"Application Status"
+});
+if(typeof applyAdminLanguage==="function")applyAdminLanguage(adminLanguage);
