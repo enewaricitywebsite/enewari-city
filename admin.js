@@ -266,7 +266,7 @@ $("jobPostsList")?.addEventListener("click",async e=>{
 $("jobApplicationFilter")?.addEventListener("change",loadJobApplications);
 $("jobApplicationsList")?.addEventListener("click",async e=>{
  const doc=e.target.closest("[data-job-doc]"),save=e.target.closest("[data-save-job-app]");
- if(doc){try{const result=await jobFunction("document-download",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:doc.dataset.jobDoc})});window.open(result.url,"_blank","noopener");}catch(err){alert(err.message);}return;}
+ if(doc){const tab=window.open("about:blank","_blank");if(tab)tab.opener=null;try{const result=await jobFunction("document-download",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:doc.dataset.jobDoc})});if(tab)tab.location.href=result.url;else location.href=result.url;}catch(err){if(tab)tab.close();alert(err.message);}return;}
  if(save){const id=save.dataset.saveJobApp,el=save.closest(".admin-record"),statusValue=el.querySelector("[data-job-status]").value,notes=el.querySelector("[data-job-notes]").value;try{await api("job_applications?id=eq."+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({status:statusValue,admin_notes:notes,updated_at:new Date().toISOString()})});save.textContent="ተቀምጧል ✓";}catch(err){alert(err.message);}}
 });
 document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>{
