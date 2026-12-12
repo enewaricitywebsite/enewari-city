@@ -3,7 +3,7 @@ import { createAuthClient } from "https://esm.sh/@neon/auth";
 'use strict';
 const bell=document.getElementById('notificationBell'),panel=document.getElementById('notificationPanel');if(!bell||!panel)return;
 const badge=document.getElementById('notificationBadge'),list=document.getElementById('notificationList'),filters=document.getElementById('notificationFilters'),permissionNote=document.getElementById('notificationPermissionNote');
-const AUTH_URL="https://ep-square-haze-awkf06s9.neonauth.c-12.us-east-1.aws.neonauth.c-12.us-east-1.aws.neon.tech/enewari_city/auth".replace("neonauth.c-12.us-east-1.aws.neonauth","neonauth");
+const AUTH_URL="https://ep-square-haze-awkf06s9.neonauth.c-12.us-east-1.aws.neon.tech/enewari_city/auth";
 const API_URL="https://ep-square-haze-awkf06s9.apirest.c-12.us-east-1.aws.neon.tech/enewari_city/rest/v1";
 const auth=createAuthClient(AUTH_URL),STORE='ekaNotificationReadIds',SEEN='ekaNotificationSeenIds';let items=[],activeFilter='all',token='';
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(_){return[]}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
