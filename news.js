@@ -11,7 +11,9 @@ const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}cat
 let items=[],anonymousToken='',currentNewsFolder=null,moved=false;
 async function loadNews(){
  try{
-  const result=await client.from("news_posts").select("id,title,body,category,image_keys,published_at,created_at").eq("status","published").order("published_at",{ascending:false}).limit(50);\n  if(result.error)throw result.error;\n  const rows=result.data||[];
+  const result=await client.from("news_posts").select("id,title,body,category,image_keys,published_at,created_at").eq("status","published").order("published_at",{ascending:false}).limit(50);
+  if(result.error)throw result.error;
+  const rows=result.data||[];
   items=Array.isArray(rows)?rows.map(x=>({id:String(x.id),type:x.category||'announcement',title:x.title,summary:(x.body||'').slice(0,160),body:x.body||'',images:Array.isArray(x.image_keys)?x.image_keys.filter(v=>typeof v==='string'&&v.trim()):[],createdAt:x.published_at||x.created_at})): [];
  }catch(error){console.warn('EKA news database connection:',error);items=[];}
  renderTicker();
