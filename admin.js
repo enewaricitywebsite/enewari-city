@@ -1,15 +1,40 @@
-import { createAuthClient } from "https://esm.sh/@neon/auth";
-const AUTH_URL="https://ep-square-haze-awkf06s9.neonauth.c-12.us-east-1.aws.neon.tech/enewari_city/auth";
-const API_URL="https://ep-square-haze-awkf06s9.apirest.c-12.us-east-1.aws.neon.tech/enewari_city/rest/v1";
-const auth=createAuthClient(AUTH_URL);
+import { createClient } from "https://esm.sh/@neon/neon-js";
+const DATABASE_URL="https://ep-square-haze-awkf06s9.c-12.us-east-1.aws.neon.tech/enewari_city";
+const client=createClient(DATABASE_URL);
+const auth=client.auth;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let currentUser=null,currentRole=null,authToken=null;
-async function getToken(){const r=await auth.token();if(r.error||!r.data?.token)throw new Error(r.error?.message||"የመግቢያ ቶከን ማግኘት አልተቻለም።");authToken=r.data.token;return authToken;}
-async function api(path,options={}){const token=authToken||await getToken();const response=await fetch(API_URL+"/"+path,{...options,headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json","Prefer":"return=representation",...(options.headers||{})}});const raw=await response.text();let data;try{data=raw?JSON.parse(raw):null}catch{data=raw}if(!response.ok)throw new Error(data?.message||data?.details||data?.hint||("HTTP "+response.status));return data;}
+let currentUser=null,currentRole=null;
+async function api(path,options={}){
+ const [table,queryString=""]=path.split("?");
+ const params=new URLSearchParams(queryString);
+ const method=(options.method||"GET").toUpperCase();
+ let q=client.from(table);
+ const filters=[];
+ for(const [key,value] of params.entries()){
+  if(key==="select"||key==="order"||key==="limit")continue;
+  if(value.startsWith("eq."))filters.push([key,value.slice(3)]);
+ }
+ if(method==="GET"){
+  q=q.select(params.get("select")||"*");
+  const order=params.get("order");
+  if(order){const [column,direction]=order.split(".");q=q.order(column,{ascending:direction!=="desc"});}
+  const limit=params.get("limit");if(limit)q=q.limit(Number(limit));
+ }else if(method==="POST"){
+  q=q.insert(JSON.parse(options.body||"{}")).select("*");
+ }else if(method==="PATCH"){
+  q=q.update(JSON.parse(options.body||"{}")).select("*");
+ }else if(method==="DELETE"){
+  q=q.delete();
+ }
+ for(const [key,value] of filters)q=q.eq(key,value);
+ const result=await q;
+ if(result.error)throw new Error(result.error.message||"ዳታቤዝ ጥያቄው አልተሳካም።");
+ return result.data||[];
+}
 function status(id,msg,ok=false){const el=$(id);el.textContent=msg;el.style.color=ok?"#087a4b":"#b42318";}
-async function activate(session){const user=session?.user||session;if(!user?.id)throw new Error("የተጠቃሚ መለያ ማረጋገጥ አልተቻለም።");currentUser=user;authToken=null;await getToken();const rows=await api("admin_users?select=id,email,display_name,role,is_active&auth_user_id=eq."+encodeURIComponent(user.id)+"&is_active=eq.true&limit=1");if(!rows?.length){$("authStatus").textContent="መለያዎ ተፈጥሯል፣ ግን የአድሚን ፈቃድ ገና አልተሰጠውም። የፈቃድ ማረጋገጫ ከተደረገ በኋላ ይግቡ።";$("authStatus").style.color="#b45309";return;}currentRole=rows[0].role;$("authCard").hidden=true;$("dashboard").hidden=false;$("adminUserName").textContent=rows[0].display_name||user.name||user.email;$("adminUserRole").textContent="የሥራ ድርሻ፦ "+currentRole;await Promise.all([loadPosts(),loadNotices(),loadSubmissions()]);if(typeof applyAdminLanguage==="function")applyAdminLanguage(adminLanguage);}
-async function login(){const f=$("authForm");status("authStatus","በመግባት ላይ…",true);try{const r=await auth.signIn.email({email:f.elements.email.value.trim(),password:f.elements.password.value});if(r.error)throw new Error(r.error.message||"መግባት አልተሳካም።");const s=await auth.getSession();await activate(s.data?.session||s.data);}catch(e){status("authStatus",e.message||"መግባት አልተሳካም።");}}
+async function activate(session){const user=session?.user||session?.session?.user||session;if(!user?.id)throw new Error("የተጠቃሚ መለያ ማረጋገጥ አልተቻለም።");currentUser=user;const rows=await api("admin_users?select=id,email,display_name,role,is_active&auth_user_id=eq."+encodeURIComponent(user.id)+"&is_active=eq.true&limit=1");if(!rows?.length){$("authStatus").textContent="መለያዎ ተፈጥሯል፣ ግን የአድሚን ፈቃድ ገና አልተሰጠውም። የፈቃድ ማረጋገጫ ከተደረገ በኋላ ይግቡ።";$("authStatus").style.color="#b45309";return;}currentRole=rows[0].role;$("authCard").hidden=true;$("dashboard").hidden=false;$("adminUserName").textContent=rows[0].display_name||user.name||user.email;$("adminUserRole").textContent="የሥራ ድርሻ፦ "+currentRole;await Promise.all([loadPosts(),loadNotices(),loadSubmissions()]);if(typeof applyAdminLanguage==="function")applyAdminLanguage(adminLanguage);}
+async function login(){const f=$("authForm");status("authStatus","በመግባት ላይ…",true);try{const r=await auth.signIn.email({email:f.elements.email.value.trim(),password:f.elements.password.value});if(r.error)throw new Error(r.error.message||"መግባት አልተሳካም።");const s=await auth.getSession();await activate(s.data);}catch(e){status("authStatus",e.message||"መግባት አልተሳካም።");}}
 $("authForm").addEventListener("submit",e=>{e.preventDefault();login();});
 function showAuthForm(which){$("authForm").hidden=which!=="login";$("forgotPasswordForm").hidden=which!=="forgot";$("resetPasswordForm").hidden=which!=="reset";$("authStatus").textContent="";}
 $("forgotPasswordButton").addEventListener("click",()=>{const f=$("forgotPasswordForm");f.elements.email.value=$("authForm").elements.email.value.trim();showAuthForm("forgot");});
@@ -29,7 +54,7 @@ async function loadNotices(){const box=$("noticesList");box.innerHTML='<p class=
 $("noticeForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget;if(!f.reportValidity())return;status("noticeStatus","በማስቀመጥ ላይ…",true);try{await api("notifications",{method:"POST",body:JSON.stringify({title:f.elements.title.value.trim(),body:f.elements.body.value.trim(),category:f.elements.category.value,target_url:f.elements.target_url.value.trim()||null,audience:"all",is_published:true,published_at:new Date().toISOString()})});f.reset();status("noticeStatus","ማሳወቂያው ታትሟል።",true);await loadNotices();}catch(err){status("noticeStatus",err.message);}});
 async function loadSubmissions(){const box=$("submissionsList");box.innerHTML='<p class="admin-empty">በመጫን ላይ…</p>';try{const rows=await api("user_submissions?select=id,tracking_code,service_key,full_name,phone,email,subject,message,status,admin_reply,created_at&order=created_at.desc&limit=100");box.innerHTML="";if(!rows.length){box.innerHTML='<p class="admin-empty">ጥያቄዎች ገና አልተቀበሉም።</p>';return;}rows.forEach(x=>{const el=document.createElement("article");el.className="admin-record";el.innerHTML='<h3>'+esc(x.full_name)+' · '+esc(x.service_key)+'</h3><small>'+esc(x.tracking_code)+' · '+esc(x.phone||x.email||"")+' · '+esc(x.status)+'</small><p>'+esc(x.subject||"")+'<br>'+esc(x.message)+'</p><textarea data-reply="'+x.id+'" placeholder="የአስተዳደር ምላሽ">'+esc(x.admin_reply||"")+'</textarea><div class="admin-record-actions"><select data-status="'+x.id+'"><option value="received">ተቀብሏል</option><option value="reviewing">በግምገማ ላይ</option><option value="in_progress">በሂደት ላይ</option><option value="answered">ተመልሷል</option><option value="closed">ተዘግቷል</option></select><button data-save-sub="'+x.id+'">ለውጡን አስቀምጥ</button></div>';box.appendChild(el);el.querySelector("select").value=x.status;});}catch(e){box.textContent=e.message;}}
 $("submissionsList").addEventListener("click",async e=>{const b=e.target.closest("[data-save-sub]");if(!b)return;const id=b.dataset.saveSub,el=b.closest(".admin-record"),reply=el.querySelector("[data-reply]").value,statusValue=el.querySelector("[data-status]").value;try{await api("user_submissions?id=eq."+id,{method:"PATCH",body:JSON.stringify({admin_reply:reply,status:statusValue,updated_at:new Date().toISOString()})});b.textContent="ተቀምጧል ✓";}catch(err){alert(err.message);}});
-(async()=>{try{const r=await auth.getSession();const session=r.data?.session||r.data;if(session?.user)await activate(session);}catch(e){console.warn("EKA admin session:",e);}})();
+(async()=>{try{const r=await auth.getSession();const session=r.data?.session||r.data;if(session?.user)await activate(r.data);}catch(e){console.warn("EKA admin session:",e);}})();
 
 
 // EKA Admin extensions: bilingual UI and homepage card management
