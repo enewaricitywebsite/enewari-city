@@ -215,3 +215,15 @@ body.service-open .site-header{position:sticky;top:0;z-index:50}
 .notification-panel-foot button{width:100%;padding:10px;border:0;border-radius:10px;background:#0757a6;color:#fff;font:800 11px inherit}
 .notification-panel-foot small{display:block;margin-top:7px;color:#8294a6;font-size:9px;line-height:1.6}
 @media(max-width:760px){.notification-panel{top:78px;right:12px}.notification-bell{margin-left:auto;margin-right:8px;width:38px;height:38px}.site-header .header-inner{gap:6px}.notification-panel-foot button{min-height:40px}}
+
+
+/* EKA logo orbit rings — consistent across public header and footer */
+.brand,.admin-brand{position:relative;isolation:isolate}
+.brand:before,.admin-brand:before,.footer-grid>div:first-child:before{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;background:conic-gradient(from 0deg,#f5c21b 0deg,#1598df 105deg,#42c77a 210deg,#fff 285deg,#f5c21b 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));animation:ekaLogoRingSpin 3.2s linear infinite}
+.brand:before{width:158px;height:88px;left:-5px;top:50%;transform:translateY(-50%)}
+.admin-brand:before{width:122px;height:73px;left:-5px;top:50%;transform:translateY(-50%)}
+.footer-grid>div:first-child{position:relative;isolation:isolate;align-items:flex-start}
+.footer-grid>div:first-child:before{width:140px;height:78px;left:-5px;top:34px}
+@keyframes ekaLogoRingSpin{to{transform:translateY(-50%) rotate(360deg)}}
+@media(max-width:760px){.brand:before{width:84px;height:66px;left:-5px}.admin-brand:before{width:84px;height:60px;left:-5px}.footer-grid>div:first-child:before{width:140px;height:78px}}
+@media(prefers-reduced-motion:reduce){.brand:before,.admin-brand:before,.footer-grid>div:first-child:before{animation:none}}
