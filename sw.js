@@ -1,0 +1,3 @@
+self.addEventListener('push',event=>{let data={title:'EKA ማሳወቂያ',body:'አዲስ መረጃ አለ።',url:'./'};try{if(event.data)data={...data,...event.data.json()};}catch(_){if(event.data)data.body=event.data.text();}
+event.waitUntil(self.registration.showNotification(data.title,{body:data.body,icon:'assets/eka-logo.jpg',badge:'assets/eka-logo.jpg',data:{url:data.url||'./'},tag:data.id||'eka-notice'}));});
+self.addEventListener('notificationclick',event=>{event.notification.close();const url=new URL(event.notification.data?.url||'./',self.location.href).href;event.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{for(const client of list){if('focus'in client){client.navigate(url);return client.focus();}}return clients.openWindow(url);}));});
