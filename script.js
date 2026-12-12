@@ -139,19 +139,26 @@ function renderInstitutions(s,addHistory){
  detail.scrollIntoView({behavior:'smooth',block:'start'});if(addHistory)history.pushState({service:'institutions'},'','#service-institutions');
 }
 function renderService(key,addHistory=true){const s=services[key];if(!s)return;detail.hidden=false;document.body.classList.add('service-open');if(key==='institutions'){renderInstitutions(s,addHistory);return;}if(key==='payments'){renderPaymentService(s,addHistory);return;}if(key==='vital'){renderVitalService(s,addHistory);return;}detailContent.innerHTML=`<div class="detail-hero"><span class="detail-icon">${s.icon}</span><div><h2>${s.title}</h2><p>${s.en}</p></div></div><div class="detail-layout"><aside class="detail-info"><h3>ስለ አገልግሎቱ</h3><p>${s.desc}</p><h3>ለማመልከት የሚያስፈልጉ</h3><ul><li>ትክክለኛ የግል መረጃ</li><li>የመታወቂያ ፎቶ/ስካን</li><li>የአመልካች የቅርብ ጊዜ ፎቶ</li><li>ከጉዳዩ ጋር የተያያዙ ተጨማሪ ሰነዶች (ካሉ)</li></ul><div class="secure-note">🔒 የግል ሰነዶችና ፎቶዎች በዚህ የማመልከቻ ሂደት ወደ አገልጋይ አይላኩም። አሁን የጽሑፍ መረጃዎችና የEKA ቁጥር ብቻ ይመዘገባሉ። ስሱ ሰነዶችን እስከ ደህንነቱ የተጠበቀ የፋይል ማስገቢያ እስኪዘጋጅ ድረስ አያያይዙ።</div></aside><form class="application-form" id="applicationForm"><h3>የአገልግሎት ማመልከቻ ቅጽ</h3><div class="form-grid"><label>ሙሉ ስም <span class="required">*</span><input name="fullName" required autocomplete="name" placeholder="ሙሉ ስም"></label><label>ስልክ ቁጥር <span class="required">*</span><input name="phone" required type="tel" placeholder="09XXXXXXXX" pattern="[0-9+\\s-]{9,15}"></label><label>የመታወቂያ ቁጥር <span class="required">*</span><input name="idNumber" required placeholder="የመታወቂያ ቁጥር"></label><label>ኢሜይል (ካለ)<input name="email" type="email" placeholder="name@example.com"></label>${s.fields.map(fieldMarkup).join('')}</div><label>የጉዳዩ ዝርዝር <span class="required">*</span><textarea name="description" required placeholder="ጥያቄዎን በዝርዝር ይጻፉ"></textarea></label><div class="form-grid"><label>የመታወቂያ ፎቶ/ስካን <span class="required">*</span><input name="identityFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><small class="upload-hint">JPG, PNG, WEBP ወይም PDF • ከ2MB ያልበለጠ</small></label><label>የአመልካች ፎቶ <span class="required">*</span><input name="personPhoto" type="file" accept="image/jpeg,image/png,image/webp" required><small class="upload-hint">JPG, PNG ወይም WEBP • ከ2MB ያልበለጠ</small></label></div><label>ተጨማሪ ሰነድ (ካለ)<input name="extraFile" type="file" accept="image/*,.pdf"></label><button class="button form-submit" type="submit">ማመልከቻውን አስገባ　➜</button><p class="form-status" aria-live="polite"></p></form>${['vital','housemap','residence','water-application'].includes(key)?embeddedPaymentMarkup(s):''}</div>`;detail.scrollIntoView({behavior:'smooth',block:'start'});if(addHistory)history.pushState({service:key},'',`#service-${key}`);document.getElementById('applicationForm').addEventListener('submit',submitDemo);const receiptForm=document.getElementById('receiptForm');if(receiptForm)receiptForm.addEventListener('submit',submitReceipt);}
+const BRAND_TRANSITION_DURATION=10000;
 let serviceOpenTimer=null;
-function openService(key){
+function showBrandTransition(onComplete){
  const overlay=document.getElementById('brandTransition');
- if(!services[key]||!overlay)return;
+ if(!overlay)return;
  if(serviceOpenTimer)window.clearTimeout(serviceOpenTimer);
  overlay.classList.add('is-active');
  overlay.setAttribute('aria-hidden','false');
  serviceOpenTimer=window.setTimeout(()=>{
-   renderService(key);
    overlay.classList.remove('is-active');
    overlay.setAttribute('aria-hidden','true');
    serviceOpenTimer=null;
- },850);
+   if(typeof onComplete==='function')onComplete();
+ },BRAND_TRANSITION_DURATION);
+}
+// Show the branded animation for at least 10 seconds on the initial visit.
+showBrandTransition();
+function openService(key){
+ if(!services[key])return;
+ showBrandTransition(()=>renderService(key));
 }
 async function submitDemo(e){
  e.preventDefault();
@@ -192,8 +199,8 @@ async function submitDemo(e){
  }catch(error){status.textContent='ማስገባት አልተሳካም፦ '+(error.message||'እባክዎ እንደገና ይሞክሩ።');status.style.color='#b33';}
  finally{button.disabled=false;}
 }
-grid.addEventListener('click',e=>{const card=e.target.closest('[data-service]');if(!card)return;e.preventDefault();openService(card.dataset.service)});document.querySelectorAll('[data-open]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openService(a.dataset.open)}));document.getElementById('backToServices').addEventListener('click',()=>{detail.hidden=true;document.body.classList.remove('service-open');history.replaceState({},'','#services');document.getElementById('services').scrollIntoView({behavior:'smooth'})});
-window.addEventListener('popstate',()=>{const match=location.hash.match(/^#service-(.+)$/);if(match&&services[match[1]]){detail.hidden=false;document.body.classList.add('service-open');renderServiceFromHistory(match[1]);}else{detail.hidden=true;document.body.classList.remove('service-open');}});
+grid.addEventListener('click',e=>{const card=e.target.closest('[data-service]');if(!card)return;e.preventDefault();openService(card.dataset.service)});document.querySelectorAll('[data-open]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openService(a.dataset.open)}));document.getElementById('backToServices').addEventListener('click',()=>{detail.hidden=true;document.body.classList.remove('service-open');history.replaceState({},'','#services');document.getElementById('services').scrollIntoView({behavior:'smooth'});showBrandTransition()});
+window.addEventListener('popstate',()=>{const match=location.hash.match(/^#service-(.+)$/);if(match&&services[match[1]]){detail.hidden=false;document.body.classList.add('service-open');renderServiceFromHistory(match[1]);showBrandTransition();}else{detail.hidden=true;document.body.classList.remove('service-open');showBrandTransition();}});
 function renderServiceFromHistory(key){renderService(key,false);}
 const initialRoute=location.hash.match(/^#service-(.+)$/);if(initialRoute&&services[initialRoute[1]])openService(initialRoute[1]);
 
