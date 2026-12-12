@@ -58,3 +58,11 @@
 @keyframes adminRise{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
 @keyframes adminGlow{from{transform:translate(0,0) rotate(-20deg)}to{transform:translate(-24px,-12px) rotate(-8deg)}}
 @media(prefers-reduced-motion:reduce){.admin-body *, .admin-body *:before,.admin-body *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* Orbit animation on the admin brand logo and shared EKA splash */
+.admin-brand{position:relative;isolation:isolate}
+.admin-brand:before{content:"";position:absolute;z-index:-1;pointer-events:none;left:-5px;top:50%;width:122px;height:73px;border-radius:50%;background:conic-gradient(from 0deg,#f5c21b 0deg,#1598df 105deg,#42c77a 210deg,#fff 285deg,#f5c21b 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));animation:ekaLogoRingSpin 3.2s linear infinite;transform:translateY(-50%)}
+@keyframes ekaLogoRingSpin{to{transform:translateY(-50%) rotate(360deg)}}
+@media(max-width:650px){.admin-brand:before{width:82px;height:57px;left:-4px}}
+@media(prefers-reduced-motion:reduce){.admin-brand:before{animation:none}}
