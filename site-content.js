@@ -13,7 +13,7 @@ const client=createClient(DATABASE_URL,{auth:{allowAnonymous:true}});
   cards.forEach(card=>{
    const item=byKey.get(card.dataset.service);
    if(!item)return;
-   card.hidden=!item.is_active;
+   card.hidden=!item.is_active;card.style.display=item.is_active?"":"none";
    const lang=(localStorage.getItem("ekaSiteLanguage")||"am")==="en"?"en":"am";
    const title=card.querySelector("b"),subtitle=card.querySelector("small"),desc=card.querySelector("p"),icon=card.querySelector(".card-icon");
    if(title)title.textContent=lang==="en"?item.title_en:item.title_am;
@@ -24,7 +24,7 @@ const client=createClient(DATABASE_URL,{auth:{allowAnonymous:true}});
   });
   document.querySelectorAll(".quick-links [data-open]").forEach(link=>{
    const item=byKey.get(link.dataset.open);
-   if(item&&!item.is_active)link.hidden=true;
+   if(item&&!item.is_active){link.hidden=true;link.style.display="none";}
   });
  }catch(error){console.warn("EKA service card settings:",error);}
 })();
