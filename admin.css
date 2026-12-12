@@ -66,3 +66,12 @@
 @keyframes ekaLogoRingSpin{to{transform:translateY(-50%) rotate(360deg)}}
 @media(max-width:650px){.admin-brand:before{width:82px;height:57px;left:-4px}}
 @media(prefers-reduced-motion:reduce){.admin-brand:before{animation:none}}
+
+.admin-metrics{margin:0 0 24px;padding:18px;border:1px solid var(--admin-line);border-radius:14px;background:linear-gradient(145deg,#f7fbff,#fff)}
+.admin-metrics-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.admin-metrics-head h2{margin:0 0 5px;font-size:18px}.admin-metrics-head p,.admin-metrics-updated{margin:0;color:var(--admin-muted);font-size:11px}
+.admin-metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.admin-metric-grid article{display:grid;gap:5px;padding:14px 12px;border:1px solid #e0eaf4;border-radius:11px;background:#fff}
+.admin-metric-grid article span{font-size:18px}.admin-metric-grid article b{font-size:25px;color:var(--admin-blue);font-variant-numeric:tabular-nums}.admin-metric-grid article small{font-size:10px;color:var(--admin-muted)}
+.admin-metrics-updated{margin-top:10px}
+@media(max-width:620px){.admin-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-metrics{padding:13px}.admin-metric-grid article{padding:12px}.admin-metric-grid article b{font-size:22px}.admin-metrics-head h2{font-size:15px}}
