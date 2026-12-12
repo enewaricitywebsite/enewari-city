@@ -1,4 +1,4 @@
-import { createAuthClient } from "https://esm.sh/@neon/auth";
+import { createClient } from "https://esm.sh/@neon/neon-js";
 (()=>{
 'use strict';
 const ticker=document.getElementById('newsTickerTrack'),viewport=document.getElementById('newsTicker'),feed=document.getElementById('newsFeedPanel');
