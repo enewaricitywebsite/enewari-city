@@ -3,21 +3,15 @@ import { createClient } from "https://esm.sh/@neon/neon-js";
 'use strict';
 const ticker=document.getElementById('newsTickerTrack'),viewport=document.getElementById('newsTicker'),feed=document.getElementById('newsFeedPanel');
 if(!ticker||!viewport||!feed)return;
-const AUTH_URL="https://ep-square-haze-awkf06s9.neonauth.c-12.us-east-1.aws.neon.tech/enewari_city/auth";
-const API_URL="https://ep-square-haze-awkf06s9.apirest.c-12.us-east-1.aws.neon.tech/enewari_city/rest/v1";
-const auth=createAuthClient(AUTH_URL);
+const DATABASE_URL="https://ep-square-haze-awkf06s9.c-12.us-east-1.aws.neon.tech/enewari_city";
+
+const client=createClient(DATABASE_URL,{auth:{allowAnonymous:true}});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let items=[],anonymousToken='',currentNewsFolder=null,moved=false;
 async function loadNews(){
  try{
-  const result=await auth.getAnonymousToken();
-  if(result.error||!result.data?.token)throw new Error(result.error?.message||'Anonymous token unavailable');
-  anonymousToken=result.data.token;
-  const url=API_URL+'/news_posts?select=id,title,body,category,image_keys,published_at,created_at&status=eq.published&order=published_at.desc.nullslast,created_at.desc&limit=50';
-  const response=await fetch(url,{headers:{Authorization:'Bearer '+anonymousToken}});
-  if(!response.ok)throw new Error('News API HTTP '+response.status);
-  const rows=await response.json();
+  const result=await client.from("news_posts").select("id,title,body,category,image_keys,published_at,created_at").eq("status","published").order("published_at",{ascending:false}).limit(50);\n  if(result.error)throw result.error;\n  const rows=result.data||[];
   items=Array.isArray(rows)?rows.map(x=>({id:String(x.id),type:x.category||'announcement',title:x.title,summary:(x.body||'').slice(0,160),body:x.body||'',images:Array.isArray(x.image_keys)?x.image_keys.filter(v=>typeof v==='string'&&v.trim()):[],createdAt:x.published_at||x.created_at})): [];
  }catch(error){console.warn('EKA news database connection:',error);items=[];}
  renderTicker();
