@@ -227,3 +227,7 @@ body.service-open .site-header{position:sticky;top:0;z-index:50}
 @keyframes ekaLogoRingSpin{to{transform:translateY(-50%) rotate(360deg)}}
 @media(max-width:760px){.brand:before{width:84px;height:66px;left:-5px}.admin-brand:before{width:84px;height:60px;left:-5px}.footer-grid>div:first-child:before{width:140px;height:78px}}
 @media(prefers-reduced-motion:reduce){.brand:before,.admin-brand:before,.footer-grid>div:first-child:before{animation:none}}
+
+/* Dedicated recruitment vacancy card */
+.service-card.recruitment-card{display:block;text-decoration:none}
+.service-card.recruitment-card .card-icon{background:linear-gradient(145deg,#fff0c2,#e7f3ff);color:#0757a6}
