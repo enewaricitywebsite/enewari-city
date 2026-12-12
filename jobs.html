@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0757a6">
+<title>የቅጥር ማስታወቂያ | EKA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="recruitment.css">
+</head>
+<body>
+<div class="brand-transition is-active" id="jobsSplash" aria-hidden="false">
+ <div class="transition-orbit"><span class="orbit-dot dot-one"></span><span class="orbit-dot dot-two"></span><span class="orbit-dot dot-three"></span><span class="orbit-dot dot-four"></span><div class="transition-logo"><img src="assets/eka-logo.jpg" alt="EKA"></div></div>
+ <p>የቅጥር ማስታወቂያዎችን በመጫን ላይ...</p><small>ENEWARI CITY ADMINISTRATION</small>
+</div>
+<header class="site-header"><div class="wrap header-inner">
+ <a class="brand" href="index.html"><img src="assets/eka-logo.jpg" alt="EKA አርማ"><span class="brand-divider"></span><span class="brand-name"><b>የእነዋሪ ከተማ አስተዳደር</b><small>ከንቲባ ቢሮ</small><em>ENEWARI CITY ADMINISTRATION MAYOR'S OFFICE</em></span></a>
+ <div class="jobs-header-actions"><label>🌐 <select id="jobsLanguage" aria-label="Language"><option value="am">አማርኛ</option><option value="en">English</option></select></label><a class="button button-outline" href="index.html">← <span data-am="ወደ ዋናው ገጽ" data-en="Back to homepage">ወደ ዋናው ገጽ</span></a></div>
+</div></header>
+<main class="jobs-page wrap">
+ <div class="jobs-page-heading"><span class="eyebrow blue-eyebrow">ENEWARI CITY ADMINISTRATION · CAREERS</span><h1 data-am="የቅጥር ማስታወቂያ" data-en="Employment Opportunities">የቅጥር ማስታወቂያ</h1><p data-am="የእነዋሪ ከተማ አስተዳደር የሥራ ዕድሎችን እዚህ ያቀርባል። የሚፈልጉትን ማስታወቂያ ያንብቡና በተጠቀሰው ጊዜ ያመልክቱ።" data-en="Find official job vacancies from Enewari City Administration. Read the vacancy details and apply before the stated deadline.">የእነዋሪ ከተማ አስተዳደር የሥራ ዕድሎችን እዚህ ያቀርባል። የሚፈልጉትን ማስታወቂያ ያንብቡና በተጠቀሰው ጊዜ ያመልክቱ።</p></div>
+ <section class="job-detail-card" id="jobDetails">
+  <div class="job-loading" id="jobLoading"><span class="job-spinner"></span><span data-am="ማስታወቂያው በመጫን ላይ..." data-en="Loading vacancy...">ማስታወቂያው በመጫን ላይ...</span></div>
+  <div id="jobContent" hidden>
+   <img class="job-cover" id="jobImage" alt="" hidden>
+   <div class="job-detail-content">
+    <div class="job-live-label"><span></span><span data-am="ክፍት የቅጥር ጥሪ" data-en="OPEN VACANCY">ክፍት የቅጥር ጥሪ</span></div>
+    <h2 id="jobTitle"></h2>
+    <div class="job-deadline-row"><div><small data-am="የማመልከቻ የመጨረሻ ቀን" data-en="APPLICATION DEADLINE">የማመልከቻ የመጨረሻ ቀን</small><b id="jobDeadline"></b></div><div class="job-countdown" aria-live="polite"><small data-am="ቀሪ ጊዜ" data-en="TIME REMAINING">ቀሪ ጊዜ</small><b id="jobCountdown">--:--:--:--</b></div></div>
+    <div class="job-body" id="jobBody"></div>
+    <div class="job-detail-actions"><button class="button" id="applyNow" type="button"><span data-am="አፕላይ / ያመልክቱ" data-en="Apply Now">አፕላይ / ያመልክቱ</span>　➜</button><span class="job-private-note" data-am="የግል መረጃዎና ሰነዶችዎ በጥበቃ ይያዛሉ።" data-en="Your personal information and documents are kept private.">የግል መረጃዎና ሰነዶችዎ በጥበቃ ይያዛሉ።</span></div>
+   </div>
+  </div>
+  <div class="job-empty" id="jobEmpty" hidden><span>▣</span><h2 data-am="ለጊዜው የቅጥር ማስታወቂያ የለም" data-en="No active vacancies right now">ለጊዜው የቅጥር ማስታወቂያ የለም</h2><p data-am="አዲስ የቅጥር ማስታወቂያ ሲወጣ በዚህ ገጽ ይታያል። እባክዎ ቆይተው ይመልከቱ።" data-en="New vacancies will appear here when published. Please check again later.">አዲስ የቅጥር ማስታወቂያ ሲወጣ በዚህ ገጽ ይታያል። እባክዎ ቆይተው ይመልከቱ።</p></div>
+  <div class="job-empty" id="jobExpired" hidden><span>⌛</span><h2 data-am="የማመልከቻ ጊዜው አልቋል" data-en="Application period has ended">የማመልከቻ ጊዜው አልቋል</h2><p data-am="ለዚህ ማስታወቂያ አዲስ ማመልከቻ መቀበል አቁመናል።" data-en="Applications are no longer being accepted for this vacancy.">ለዚህ ማስታወቂያ አዲስ ማመልከቻ መቀበል አቁመናል።</p></div>
+ </section>
+ <section class="job-application-panel" id="applicationPanel" hidden>
+  <div class="job-form-heading"><span class="eyebrow blue-eyebrow">OFFICIAL APPLICATION FORM</span><h2 data-am="የቅጥር ማመልከቻ ቅጽ" data-en="Employment Application Form">የቅጥር ማመልከቻ ቅጽ</h2><p data-am="እባክዎ ሁሉንም አስፈላጊ መረጃዎች በትክክል ይሙሉ። በ* የተመለከቱ መስኮች የግድ ናቸው።" data-en="Complete all required fields accurately. Fields marked * are mandatory.">እባክዎ ሁሉንም አስፈላጊ መረጃዎች በትክክል ይሙሉ። በ* የተመለከቱ መስኮች የግድ ናቸው።</p></div>
+  <form id="jobApplicationForm" class="job-application-form">
+   <div class="job-form-section"><h3><span>01</span><span data-am="የግል መረጃ" data-en="Personal Information">የግል መረጃ</span></h3>
+    <div class="job-form-grid">
+     <label><span data-am="ሙሉ ስም (ከነአያት) *" data-en="Full Name (including grandfather's name) *">ሙሉ ስም (ከነአያት) *</span><input name="fullName" required maxlength="180" autocomplete="name"></label>
+     <label><span data-am="ጾታ *" data-en="Sex *">ጾታ *</span><select name="sex" required><option value="" data-am="ይምረጡ" data-en="Select">ይምረጡ</option><option value="male" data-am="ወንድ" data-en="Male">ወንድ</option><option value="female" data-am="ሴት" data-en="Female">ሴት</option><option value="other" data-am="ሌላ" data-en="Other">ሌላ</option></select></label>
+     <label><span data-am="ዕድሜ (18–65) *" data-en="Age (18–65) *">ዕድሜ (18–65) *</span><input name="age" type="number" min="18" max="65" step="1" required inputmode="numeric"></label>
+     <label><span data-am="የትምህርት ደረጃ *" data-en="Education Level *">የትምህርት ደረጃ *</span><select name="educationLevel" required><option value="" data-am="ይምረጡ" data-en="Select">ይምረጡ</option><option data-am="ከ1ኛ–8ኛ ክፍል" data-en="Grades 1–8">ከ1ኛ–8ኛ ክፍል</option><option data-am="9ኛ–10ኛ ክፍል" data-en="Grades 9–10">9ኛ–10ኛ ክፍል</option><option data-am="12ኛ ክፍል" data-en="Grade 12">12ኛ ክፍል</option><option data-am="ሰርተፊኬት" data-en="Certificate">ሰርተፊኬት</option><option data-am="ዲፕሎማ" data-en="Diploma">ዲፕሎማ</option><option data-am="የመጀመሪያ ዲግሪ" data-en="Bachelor's Degree">የመጀመሪያ ዲግሪ</option><option data-am="ሁለተኛ ዲግሪ" data-en="Master's Degree">ሁለተኛ ዲግሪ</option><option data-am="ዶክትሬት" data-en="Doctorate">ዶክትሬት</option><option data-am="ሌላ" data-en="Other">ሌላ</option></select></label>
+     <label><span data-am="የትውልድ ቦታ *" data-en="Place of Birth *">የትውልድ ቦታ *</span><input name="birthPlace" required maxlength="180"></label>
+     <label><span data-am="ዞን *" data-en="Zone *">ዞን *</span><input name="zone" required maxlength="180"></label>
+     <label><span data-am="ወረዳ *" data-en="Woreda *">ወረዳ *</span><input name="woreda" required maxlength="180"></label>
+     <label><span data-am="ቀበሌ *" data-en="Kebele *">ቀበሌ *</span><input name="kebele" required maxlength="180"></label>
+     <label><span data-am="ስልክ ቁጥር *" data-en="Phone Number *">ስልክ ቁጥር *</span><input name="phone" type="tel" required maxlength="24" autocomplete="tel"></label>
+     <label><span data-am="ኢሜይል (ካለ)" data-en="Email (optional)">ኢሜይል (ካለ)</span><input name="email" type="email" maxlength="180" autocomplete="email"></label>
+    </div>
+   </div>
+   <div class="job-form-section"><h3><span>02</span><span data-am="የሚያስፈልጉ ሰነዶች" data-en="Required Documents">የሚያስፈልጉ ሰነዶች</span></h3>
+    <p class="job-upload-note" data-am="እያንዳንዱን ሰነድ በተለየ ማስገቢያ ያያይዙ። PDF, JPG, PNG ወይም WEBP፤ እያንዳንዱ ከ4MB በታች።" data-en="Upload each document separately. PDF, JPG, PNG or WEBP; each file must be under 4 MB.">እያንዳንዱን ሰነድ በተለየ ማስገቢያ ያያይዙ። PDF, JPG, PNG ወይም WEBP፤ እያንዳንዱ ከ4MB በታች።</p>
+    <div class="job-form-grid">
+     <label class="job-file-field"><span data-am="የሥራ አጥነት ደብዳቤ *" data-en="Unemployment Certificate/Letter *">የሥራ አጥነት ደብዳቤ *</span><input name="unemploymentLetter" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required><small data-am="የሥራ አጥነት ማረጋገጫ" data-en="Proof of unemployment">የሥራ አጥነት ማረጋገጫ</small></label>
+     <label class="job-file-field"><span data-am="የመታወቂያ ሰነድ *" data-en="Identification Document *">የመታወቂያ ሰነድ *</span><input name="identityDocument" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required><small data-am="ቀበሌ መታወቂያ ወይም ተቀባይነት ያለው መታወቂያ" data-en="Kebele ID or other accepted ID">ቀበሌ መታወቂያ ወይም ተቀባይነት ያለው መታወቂያ</small></label>
+     <label class="job-file-field"><span data-am="የትምህርት ማስረጃ *" data-en="Education Certificate *">የትምህርት ማስረጃ *</span><input name="educationDocument" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required><small data-am="ዲፕሎማ፣ ዲግሪ ወይም ተዛማጅ ማስረጃ" data-en="Diploma, degree or relevant certificate">ዲፕሎማ፣ ዲግሪ ወይም ተዛማጅ ማስረጃ</small></label>
+    </div>
+   </div>
+   <label class="job-consent"><input type="checkbox" name="consent" required><span data-am="ያስገባሁት መረጃ ትክክለኛ መሆኑን አረጋግጣለሁ፤ ለቅጥር ሂደቱ እንዲጠቀምበት ፈቃዴን እሰጣለሁ። *" data-en="I confirm that the information is accurate and consent to its use for this recruitment process. *">ያስገባሁት መረጃ ትክክለኛ መሆኑን አረጋግጣለሁ፤ ለቅጥር ሂደቱ እንዲጠቀምበት ፈቃዴን እሰጣለሁ። *</span></label>
+   <button class="button job-submit-button" type="submit"><span data-am="ማመልከቻውን ላክ / SUBMIT" data-en="SUBMIT APPLICATION">ማመልከቻውን ላክ / SUBMIT</span>　➜</button>
+   <p class="job-form-status" id="jobFormStatus" role="status" aria-live="polite"></p>
+  </form>
+ </section>
+ <footer class="jobs-footer"><img src="assets/eka-logo.jpg" alt="EKA"><span>ENEWARI CITY ADMINISTRATION · MAYOR'S OFFICE</span><a href="index.html" data-am="ወደ ዋናው ገጽ" data-en="Back to homepage">ወደ ዋናው ገጽ</a></footer>
+</main>
+<script type="module" src="analytics.js?v=20261213-1"></script>
+<script type="module" src="recruitment.js?v=20261213-1"></script>
+</body></html>
