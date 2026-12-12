@@ -30,3 +30,87 @@ $("noticeForm").addEventListener("submit",async e=>{e.preventDefault();const f=e
 async function loadSubmissions(){const box=$("submissionsList");box.innerHTML='<p class="admin-empty">በመጫን ላይ…</p>';try{const rows=await api("user_submissions?select=id,tracking_code,service_key,full_name,phone,email,subject,message,status,admin_reply,created_at&order=created_at.desc&limit=100");box.innerHTML="";if(!rows.length){box.innerHTML='<p class="admin-empty">ጥያቄዎች ገና አልተቀበሉም።</p>';return;}rows.forEach(x=>{const el=document.createElement("article");el.className="admin-record";el.innerHTML='<h3>'+esc(x.full_name)+' · '+esc(x.service_key)+'</h3><small>'+esc(x.tracking_code)+' · '+esc(x.phone||x.email||"")+' · '+esc(x.status)+'</small><p>'+esc(x.subject||"")+'<br>'+esc(x.message)+'</p><textarea data-reply="'+x.id+'" placeholder="የአስተዳደር ምላሽ">'+esc(x.admin_reply||"")+'</textarea><div class="admin-record-actions"><select data-status="'+x.id+'"><option value="received">ተቀብሏል</option><option value="reviewing">በግምገማ ላይ</option><option value="in_progress">በሂደት ላይ</option><option value="answered">ተመልሷል</option><option value="closed">ተዘግቷል</option></select><button data-save-sub="'+x.id+'">ለውጡን አስቀምጥ</button></div>';box.appendChild(el);el.querySelector("select").value=x.status;});}catch(e){box.textContent=e.message;}}
 $("submissionsList").addEventListener("click",async e=>{const b=e.target.closest("[data-save-sub]");if(!b)return;const id=b.dataset.saveSub,el=b.closest(".admin-record"),reply=el.querySelector("[data-reply]").value,statusValue=el.querySelector("[data-status]").value;try{await api("user_submissions?id=eq."+id,{method:"PATCH",body:JSON.stringify({admin_reply:reply,status:statusValue,updated_at:new Date().toISOString()})});b.textContent="ተቀምጧል ✓";}catch(err){alert(err.message);}});
 (async()=>{try{const r=await auth.getSession();const session=r.data?.session||r.data;if(session?.user)await activate(session);}catch(e){console.warn("EKA admin session:",e);}})();
+
+
+// EKA Admin extensions: bilingual UI and homepage card management
+let adminLanguage="am";
+const adminTranslations={
+"የእነዋሪ ከተማ አስተዳደር":"Enewari City Administration","ከንቲባ ቢሮ · ENEWARI CITY ADMINISTRATION":"Mayor's Office · ENEWARI CITY ADMINISTRATION","← ወደ ዋናው ገጽ":"← Back to Homepage","የአስተዳዳሪ ፓነል":"Admin Dashboard","ዜና፣ ማሳወቂያዎችና የተጠቃሚ ጥያቄዎችን በአንድ ቦታ ያስተዳድሩ።":"Manage news, notifications and citizen requests in one place.","ወደ አድሚን ይግቡ":"Admin Sign In","የአስተዳዳሪ መለያዎን ይጠቀሙ። አዲስ መለያ መፍጠር ብቻውን የአድሚን ፈቃድ አይሰጥም።":"Use your administrator account. Creating an account does not automatically grant admin access.","ሙሉ ስም":"Full name","ስም":"Name","ኢሜይል":"Email","የይለፍ ቃል":"Password","ግባ":"Sign in","አዲስ መለያ ፍጠር":"Create account","የይለፍ ቃል ረሳሁ?":"Forgot password?","የመለያዎ ኢሜይል":"Account email","የመመለሻ አገናኝ ላክ":"Send reset link","ወደ መግቢያ ተመለስ":"Back to sign in","አዲስ የይለፍ ቃል":"New password","የይለፍ ቃሉን ድገም":"Confirm password","የይለፍ ቃል ቀይር":"Reset password","አስተዳዳሪ":"Administrator","ውጣ":"Sign out","ዜናና ማስታወቂያ":"News & Posts","ማሳወቂያ":"Notifications","የተጠቃሚ ጥያቄዎች":"Citizen Requests","የዋና ገጽ ካርዶች":"Homepage Cards","አዲስ ልጥፍ ፍጠር":"Create a Post","የሚታተመው ጽሑፍና የተለጠፈው ፎቶ ብቻ ይታያሉ።":"Only published text and uploaded photos will be displayed.","የልጥፉ ርዕስ":"Post title","የልጥፉ ይዘት":"Post content","የልጥፍ ዓይነት":"Post category","ማስታወቂያ":"Announcement","ዜና":"News","የሥራ ዕድል":"Job opportunity","የውሃ መረጃ":"Water information","ዝግጅት":"Event","የፎቶ አድራሻ (አማራጭ)":"Photo URL (optional)","ልጥፉን አትም":"Publish post","እንደ ረቂቅ አስቀምጥ":"Save draft","የተመዘገቡ ልጥፎች":"Saved posts","ማሳወቂያ ፍጠር":"Create notification","ርዕስ":"Title","መልዕክት":"Message","የአገልግሎት ክፍል":"Service category","አጠቃላይ":"General","አገልግሎቶች":"Services","ሥራ":"Jobs","ውሃ":"Water","የሚከፍተው አገናኝ":"Target link","ማሳወቂያ አትም":"Publish notification","የተጠቃሚ ጥያቄዎችና ቅሬታዎች":"Citizen Requests & Complaints","የተቀበሉ ጥያቄዎችን ይመልከቱና ሁኔታቸውን ያዘምኑ።":"Review incoming requests and update their status.","ጥያቄዎችን በሁኔታ ማጣራት":"Filter requests by status","ሁሉም":"All","አዲስ የገቡ":"New","በግምገማ ላይ":"Under review","በሂደት ላይ":"In progress","የተመለሱ":"Answered","የተዘጉ":"Closed","የዋና ገጽ ካርዶች አስተዳደር":"Homepage Card Management","እያንዳንዱን የአገልግሎት ካርድ በአማርኛና በEnglish ያስተካክሉ፤ ያብሩ/ያጥፉ እና ቅደም ተከተሉን ይቀይሩ።":"Edit each service card in Amharic and English, show or hide it, and change its order.","የካርድ ርዕስ (አማርኛ)":"Card title (Amharic)","ንዑስ ርዕስ (አማርኛ)":"Subtitle (Amharic)","መግለጫ (አማርኛ)":"Description (Amharic)","የካርድ ምልክት / Icon":"Card icon","የቅደም ተከተል ቁጥር":"Display order","በዋናው ገጽ ላይ ይታይ":"Show on homepage","ለውጡን አስቀምጥ":"Save changes","አጽዳ":"Clear","ሁሉም የአገልግሎት ካርዶች":"All service cards","ልጥፉ በማስቀመጥ ላይ…":"Saving post…","በመጫን ላይ…":"Loading…","ገና ልጥፍ የለም።":"No posts yet.","ማሳወቂያ የለም።":"No notifications yet.","ጥያቄዎች ገና አልተቀበሉም።":"No requests received yet.","የአስተዳደር ምላሽ":"Admin response"
+};
+function applyAdminLanguage(lang){
+ adminLanguage=lang==="en"?"en":"am";
+ document.documentElement.lang=adminLanguage;
+ try{localStorage.setItem("ekaAdminLanguage",adminLanguage)}catch(_){}
+ const root=document.querySelector(".admin-body");
+ if(!root)return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(node=>{
+  if(!node.__ekaOriginalText)node.__ekaOriginalText=node.nodeValue;
+  const original=node.__ekaOriginalText,trimmed=original.trim();
+  if(!trimmed)return;
+  const translated=adminTranslations[trimmed];
+  if(adminLanguage==="en"&&translated)node.nodeValue=original.replace(trimmed,translated);
+  else if(adminLanguage==="am")node.nodeValue=original;
+ });
+ document.querySelectorAll("#cardForm label").forEach(label=>{const input=label.querySelector("input,textarea");if(input)input.placeholder=adminLanguage==="en"?"Enter "+(input.name||"value").replaceAll("_"," "):"";});
+}
+const languageSelect=$("languageSelect");
+if(languageSelect){
+ languageSelect.value=localStorage.getItem("ekaAdminLanguage")||"am";
+ languageSelect.addEventListener("change",()=>applyAdminLanguage(languageSelect.value));
+ setTimeout(()=>{const splash=$("adminSplash");if(splash)splash.classList.add("is-hidden");},1650);
+ applyAdminLanguage(languageSelect.value);
+}
+async function loadCards(){
+ const box=$("cardsList");if(!box)return;
+ box.innerHTML='<p class="admin-empty">በመጫን ላይ…</p>';
+ try{
+  const rows=await api("site_cards?select=service_key,icon,title_am,title_en,subtitle_am,subtitle_en,description_am,description_en,is_active,sort_order&order=sort_order.asc");
+  box.innerHTML="";
+  if(!rows.length){box.innerHTML='<p class="admin-empty">ካርዶች አልተገኙም።</p>';return;}
+  rows.forEach(x=>{
+   const el=document.createElement("article");el.className="admin-record";
+   el.innerHTML='<h3>'+esc(x.title_am)+' <small>/ '+esc(x.title_en)+'</small></h3><small>'+esc(x.service_key)+' · '+(x.is_active?"በዋናው ገጽ ላይ ንቁ":"ተደብቋል")+' · #'+esc(x.sort_order)+'</small><p>'+esc(x.description_am)+'</p><div class="admin-record-actions"><button type="button" data-edit-card="'+esc(x.service_key)+'">አስተካክል / Edit</button><button type="button" data-toggle-card="'+esc(x.service_key)+'" data-active="'+String(x.is_active)+'">'+(x.is_active?"ደብቅ / Hide":"አሳይ / Show")+'</button></div>';
+   box.appendChild(el);
+  });
+  box.__rows=rows;
+ }catch(e){box.textContent=e.message||"የካርድ መረጃ መጫን አልተቻለም።";}
+}
+function fillCardForm(x){
+ const f=$("cardForm");if(!f||!x)return;
+ ["service_key","title_am","title_en","subtitle_am","subtitle_en","description_am","description_en","icon","sort_order"].forEach(k=>f.elements[k].value=x[k]??"");
+ f.elements.is_active.checked=!!x.is_active;
+ $("cardStatus").textContent="";f.scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("cardsList")?.addEventListener("click",async e=>{
+ const edit=e.target.closest("[data-edit-card]"),toggle=e.target.closest("[data-toggle-card]");
+ if(edit){const x=$("cardsList").__rows?.find(r=>r.service_key===edit.dataset.editCard);fillCardForm(x);return;}
+ if(toggle){const active=toggle.dataset.active!=="true";try{await api("site_cards?service_key=eq."+encodeURIComponent(toggle.dataset.toggleCard),{method:"PATCH",body:JSON.stringify({is_active:active,updated_at:new Date().toISOString()})});await loadCards();}catch(err){alert(err.message);}}
+});
+$("cardForm")?.addEventListener("submit",async e=>{
+ e.preventDefault();const f=e.currentTarget;if(!f.reportValidity())return;
+ const key=f.elements.service_key.value;if(!key){status("cardStatus","እባክዎ ከዝርዝሩ ካርድ ይምረጡ።");return;}
+ const payload={title_am:f.elements.title_am.value.trim(),title_en:f.elements.title_en.value.trim(),subtitle_am:f.elements.subtitle_am.value.trim(),subtitle_en:f.elements.subtitle_en.value.trim(),description_am:f.elements.description_am.value.trim(),description_en:f.elements.description_en.value.trim(),icon:f.elements.icon.value.trim()||"▦",sort_order:Number(f.elements.sort_order.value),is_active:f.elements.is_active.checked,updated_at:new Date().toISOString()};
+ try{await api("site_cards?service_key=eq."+encodeURIComponent(key),{method:"PATCH",body:JSON.stringify(payload)});status("cardStatus","የካርዱ ለውጥ ተቀምጧል።",true);await loadCards();}catch(err){status("cardStatus",err.message);}
+});
+$("cardFormReset")?.addEventListener("click",()=>{$("cardForm").reset();$("cardForm").elements.service_key.value="";$("cardStatus").textContent="";});
+$("submissionFilter")?.addEventListener("change",()=>loadSubmissions());
+const originalLoadSubmissions=loadSubmissions;
+loadSubmissions=async function(){
+ const filter=$("submissionFilter")?.value||"all",box=$("submissionsList");
+ box.innerHTML='<p class="admin-empty">በመጫን ላይ…</p>';
+ try{
+  const suffix=filter==="all"?"":"&status=eq."+encodeURIComponent(filter);
+  const rows=await api("user_submissions?select=id,tracking_code,service_key,full_name,phone,email,subject,message,status,admin_reply,created_at&order=created_at.desc&limit=100"+suffix);
+  box.innerHTML="";
+  if(!rows.length){box.innerHTML='<p class="admin-empty">በዚህ ሁኔታ ጥያቄ የለም።</p>';return;}
+  rows.forEach(x=>{const el=document.createElement("article");el.className="admin-record";el.innerHTML='<h3>'+esc(x.full_name)+' · '+esc(x.service_key)+'</h3><small>'+esc(x.tracking_code)+' · '+esc(x.phone||x.email||"")+' · '+esc(x.status)+' · '+(x.created_at?new Date(x.created_at).toLocaleString(adminLanguage==="en"?"en-US":"am-ET"):"")+'</small><p>'+esc(x.subject||"")+'<br>'+esc(x.message)+'</p><textarea data-reply="'+x.id+'" placeholder="'+(adminLanguage==="en"?"Write an official response":"የአስተዳደር ምላሽ")+'">'+esc(x.admin_reply||"")+'</textarea><div class="admin-record-actions"><select data-status="'+x.id+'"><option value="received">ተቀብሏል / Received</option><option value="reviewing">በግምገማ ላይ / Reviewing</option><option value="in_progress">በሂደት ላይ / In progress</option><option value="answered">ተመልሷል / Answered</option><option value="closed">ተዘግቷል / Closed</option></select><button data-save-sub="'+x.id+'">'+(adminLanguage==="en"?"Save response":"ምላሹን አስቀምጥ")+'</button></div>';box.appendChild(el);el.querySelector("select").value=x.status;});
+ }catch(e){box.textContent=e.message;}
+};
+document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>{
+ const key=btn.dataset.tab;
+ document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===btn));
+ ["posts","notices","submissions","cards"].forEach(k=>{const panel=$("tab-"+k);if(panel)panel.hidden=k!==key;});
+ if(key==="cards")loadCards();
+}));
