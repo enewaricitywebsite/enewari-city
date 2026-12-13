@@ -111,8 +111,25 @@ const textMap={
 "ደረሰኙ ከEKA ቁጥር":"Receipt received for EKA reference",
 "ጋር ተቀብለናል። ክፍያው በቢሮው እስኪረጋገጥ ይጠብቁ።":"has been received. Please wait for the office to verify the payment.",
 "ማስገባት አልተሳካም፦":"Submission failed:"
+
+"የሚፈልጉት ተቋም":"Institution","የጥያቄው ዓይነት":"Request Type","የኩነት ዓይነት":"Event Type","የኩነቱ ቀን":"Event Date",
+"የሚፈልጉት ቢሮ/ተቋም":"Office or Institution","የቀጠሮ ቀን":"Appointment Date","የቀጠሮ ሰዓት":"Appointment Time",
+"የክፍያ ዓይነት":"Payment Type","የደረሰኝ ቁጥር":"Receipt Number","የቤት/ይዞታ ኮድ":"House/Property Code",
+"ቀበሌ/አካባቢ":"Kebele/Area","የንብረት መለያ ቁጥር":"Property Identification Number",
+"የማስተላለፍ ምክንያት":"Reason for Transfer","የሙያ ዘርፍ":"Professional Field","የሥራ ልምድ":"Work Experience",
+"የጥያቄ ዓይነት":"Request Type","የመኖሪያ አድራሻ":"Residential Address","የቅሬታ ዘርፍ":"Complaint Category",
+"የቅሬታው ቦታ":"Complaint Location","የቅሬታ ዓይነት":"Complaint Type","የደንበኛ ቁጥር (ካለ)":"Customer Number (if available)",
+"የችግሩ ቦታ":"Problem Location","የማመልከቻ ዓይነት":"Application Type",
+"የንብረት/ደንበኛ ቁጥር (ካለ)":"Property/Customer Number (if available)",
+"የአገልግሎት አድራሻ":"Service Address","የጥያቄው ርዕስ":"Request Subject",
+"ይምረጡ":"Select","ሌላ":"Other","ልደት":"Birth","ጋብቻ":"Marriage","ሞት":"Death",
+"የውሃ መቋረጥ":"Water interruption","የቧንቧ ፍሳሽ":"Pipe leak","የውሃ ጥራት":"Water quality",
+"የሂሳብ ችግር":"Billing issue","ሌላ አገልግሎት":"Other service",
+"የነዋሪነት ምዝገባ":"Residence registration","የነዋሪነት ማረጋገጫ":"Residence certification",
+"የነዋሪነት መልቀቂያ":"Residence clearance","አዲስ አገልግሎት":"New service",
+"ማሻሻያ":"Modification","ማረጋገጫ":"Certification"
 };
-const attrMap={
+const attrMap{
 "ሙሉ ስም":"Full Name","የመታወቂያ ቁጥር":"Identification Number","የክፍያ ማጣቀሻ ቁጥር":"Payment reference number",
 "የአመልካች ሙሉ ስም":"Applicant's full name","የአባት ሙሉ ስም":"Father's full name","የእናት ሙሉ ስም":"Mother's full name",
 "ወር":"Month","ቀን":"Day","ዓ.ም":"E.C. year","የአመልካች ስም":"Applicant's name",
