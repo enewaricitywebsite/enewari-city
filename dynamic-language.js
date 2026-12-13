@@ -303,6 +303,8 @@ const M={
 "የትራፊክ ቁጥጥርና የአደጋ ሪፖርት":"Traffic enforcement and accident reports"
 };
 const attrMap={
+"በራስ-ሰር የሚንቀሳቀሱ የዜና ካርዶች":"Automatically scrolling news cards",
+"ዜናና ማስታወቂያ ልጥፎች":"News and announcement posts",
 "ተቋም ወይም አገልግሎት ፈልግ":"Search institutions or services",
 "ለምሳሌ፦ የግንባታ ፈቃድ፣ የግብር ክሊራንስ፣ ውሃ...":"For example: construction permit, tax clearance, water...",
 "አስተያየት ይጻፉ...":"Write a comment..."
