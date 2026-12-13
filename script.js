@@ -1,3 +1,21 @@
+// Save the successfully received public application into the admin database.
+async function saveEkaSubmissionToNeon(payload){
+ const {createClient}=await import("https://esm.sh/@neon/neon-js");
+ const client=createClient("https://ep-square-haze-awkf06s9.c-12.us-east-1.aws.neon.tech/enewari_city",{auth:{allowAnonymous:true}});
+ let authResult=null;
+ if(typeof client.auth?.getAnonymousToken==="function")authResult=await client.auth.getAnonymousToken();
+ let token=typeof authResult==="string"?authResult:(authResult?.data?.token||authResult?.token||authResult?.data?.access_token);
+ if(!token&&typeof client.auth?.token==="function"){
+  authResult=await client.auth.token();
+  token=authResult?.data?.token||authResult?.token;
+ }
+ if(!token)throw new Error("Could not establish a secure submission session.");
+ const result=await client.from("user_submissions").insert(payload).select("id");
+ if(result.error)throw new Error(result.error.message||"Admin database sync failed.");
+ if(!result.data||!result.data.length)throw new Error("Admin database did not confirm the submission.");
+ return result.data[0];
+}
+
 const services={
  institutions:{icon:'▦',title:'የተቋማት መመሪያ',en:'Institutions Directory',desc:'የከተማው የመንግሥት ተቋማት አድራሻ፣ የሥራ ሰዓትና የእውቂያ መረጃ ለማግኘት ይህን ክፍል ይጠቀሙ።',fields:['የሚፈልጉት ተቋም','የጥያቄው ዓይነት']},
  vital:{icon:'♡',title:'ወሳኝ ኩነት ምዝገባ',en:'Vital Events Registration',desc:'የልደት፣ የጋብቻ፣ የሞትና ሌሎች ወሳኝ ኩነቶች ምዝገባ ጥያቄ ያቅርቡ።',fields:['የኩነት ዓይነት','የኩነቱ ቀን']},
@@ -186,14 +204,39 @@ async function submitDemo(e){
  }catch(fileError){status.textContent=fileError.message;status.style.color='#b33';return;}
  const formData={};
  f.querySelectorAll('input:not([type=file]),select,textarea').forEach(el=>{if(el.name)formData[el.name]=el.value.trim();});
+ const serviceType=document.querySelector('.detail-hero h2')?.textContent.trim()||'የከተማ አገልግሎት';
  button.disabled=true;status.style.color='#0757a6';status.textContent='ማመልከቻዎና የተያያዙ ፋይሎች እየተላኩ ነው…';
  try{
-  const response=await fetch(EKA_RECEIPT_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'application',serviceType:document.querySelector('.detail-hero h2').textContent.trim(),formData,uploads})});
+  const response=await fetch(EKA_RECEIPT_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'application',serviceType,formData,uploads})});
   const data=await response.json();
   if(!response.ok||!data.success)throw new Error(data.message||data.error||'ማመልከቻው አልተሳካም።');
+  let adminSynced=false;
+  try{
+   const fullName=String(formData.applicantName||formData.fullName||formData.name||'').trim();
+   const phone=String(formData.phone||formData.phoneNumber||formData.mobile||'').trim();
+   const email=String(formData.email||'').trim();
+   const detailText=JSON.stringify(formData).slice(0,5000);
+   const attachmentNames=Object.values(uploads).map(file=>String(file.fileName||'').trim()).filter(Boolean).slice(0,5);
+   await saveEkaSubmissionToNeon({
+    tracking_code:String(data.applicationId).slice(0,60),
+    service_key:String(serviceType).slice(0,150),
+    full_name:fullName.slice(0,180),
+    phone:phone?phone.slice(0,50):null,
+    email:email?email.slice(0,254):null,
+    subject:String(formData.eventType||formData.subject||serviceType).slice(0,200),
+    message:detailText,
+    attachment_keys:attachmentNames,
+    status:'received',
+    admin_reply:null
+   });
+   adminSynced=true;
+  }catch(syncError){console.error('EKA admin submission sync failed:',syncError);}
   status.textContent='';
   const message=document.createElement('p');message.textContent='ማመልከቻዎ ተመዝግቧል። የEKA ቁጥርዎ፦ '+data.applicationId;message.style.color='#087a4b';message.style.fontWeight='700';status.appendChild(message);
   const reminder=document.createElement('p');reminder.textContent='የEKA ቁጥሩን ስክሪን ሹት ማድረግዎን አይርሱ።';status.appendChild(reminder);
+  const syncNote=document.createElement('p');
+  syncNote.textContent=adminSynced?'ማመልከቻዎ በአድሚን ፓነሉም ተመዝግቧል።':'ማስታወሻ፦ ማመልከቻዎ ተቀብሏል፣ ግን ወደ አድሚን ፓነል ማስተላለፍ አልተሳካም። የEKA ቁጥርዎን ይዘው ቢሮውን ያግኙ።';
+  syncNote.style.color=adminSynced?'#087a4b':'#b45309';status.appendChild(syncNote);
   const copy=document.createElement('button');copy.type='button';copy.className='button';copy.textContent='ቁጥሩን ኮፒ አድርግ';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(data.applicationId);copy.textContent='ተኮፒ ተደርጓል ✓';}catch(err){window.prompt('የEKA ቁጥሩን ኮፒ ያድርጉ።',data.applicationId);}});status.appendChild(copy);
   const save=document.createElement('button');save.type='button';save.className='button';save.style.marginLeft='8px';save.textContent='ቁጥሩን እንደምስል አስቀምጥ';save.addEventListener('click',()=>{const canvas=document.createElement('canvas');canvas.width=900;canvas.height=360;const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,900,360);ctx.fillStyle='#12345a';ctx.font='bold 34px sans-serif';ctx.textAlign='center';ctx.fillText('EKA SMART ASSISTANT',450,85);ctx.font='bold 48px sans-serif';ctx.fillText(data.applicationId,450,180);ctx.font='26px sans-serif';ctx.fillText('የEKA ማመልከቻ ቁጥር',450,245);ctx.font='22px sans-serif';ctx.fillText('ይህን ምስል ያስቀምጡ',450,305);const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download=data.applicationId+'.png';a.click();});status.appendChild(save);
   f.reset();
