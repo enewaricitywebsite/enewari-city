@@ -153,7 +153,7 @@ document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click
  const key=btn.dataset.tab;
  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===btn));
  ["posts","notices","submissions","cards","jobs","ai"].forEach(k=>{const panel=$("tab-"+k);if(panel)panel.hidden=k!==key;});
- if(key==="cards")loadCards();if(key==="notices")loadMetrics();if(key==="ai")loadAIMessages();
+ if(key==="cards")loadCards();if(key==="notices")loadMetrics();if(key==="ai"){loadAIMessages();applyAdminLanguage(adminLanguage);}
 }));
 
 
