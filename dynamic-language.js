@@ -271,7 +271,11 @@ function translateValue(original,lang){
   .replace(/ወደድኩት/g,"Liked").replace(/ላይክ/g,"Like")
   .replace(/አስተያየቶች/g,"Comments").replace(/አስተያየት/g,"Comment")
   .replace(/ጎብኚ/g,"Visitor").replace(/ላክ/g,"Send")
-  .replace(/ፎቶ/g,"Photo");
+  .replace(/ፎቶ/g,"Photo")
+  .replace(/(\\d+)\\s*ተቋማት ተገኝተዋል/g,"$1 institutions found")
+  .replace(/(\\d+)\\s*ተቋማት/g,"$1 institutions")
+  .replace(/(\\d+)\\s*ላይክ/g,"$1 likes")
+  .replace(/(\\d+)\\s*አስተያየት/g,"$1 comments");
 }
 function skip(el){
  return !!el.closest(".news-post-text,.news-ticker-copy b,.news-photo-viewer figcaption");
@@ -300,7 +304,7 @@ function apply(){
  const lang=getLang();
  walk(document.querySelector(".news-ticker-section"),lang);
  walk(document.getElementById("newsFeedPanel"),lang);
- walk(document.getElementById("detailContent"),lang);
+ walk(document.querySelector("#detailContent .institution-directory"),lang);
 }
 let queued=false;
 const observer=new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;apply();});});
