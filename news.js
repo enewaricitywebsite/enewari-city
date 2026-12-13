@@ -13,7 +13,7 @@ let visitorKey='';try{visitorKey=localStorage.getItem('ekaEngagementVisitor')||'
 async function loadEngagement(id){const postId=Number(id);if(!Number.isFinite(postId))return;try{const [likes,comments]=await Promise.all([client.from('post_reactions').select('id,user_key').eq('post_id',postId),client.from('post_comments').select('id,user_name,comment,created_at').eq('post_id',postId).eq('is_visible',true).order('created_at',{ascending:true})]);if(likes.error)throw likes.error;if(comments.error)throw comments.error;remoteLikeCounts[id]=(likes.data||[]).length;remoteMyLikes[id]=(likes.data||[]).some(x=>x.user_key===visitorKey);remoteComments[id]=comments.data||[];}catch(e){console.warn('EKA engagement load:',e);remoteLikeCounts[id]=remoteLikeCounts[id]||0;remoteComments[id]=remoteComments[id]||[];}}
 async function loadNews(){
  try{
-  const result=await client.from("news_posts").select("id,title,body,category,image_keys,published_at,created_at").eq("status","published").order("published_at",{ascending:false}).limit(50);
+  const result=await client.from("news_posts").select("id,title,body,category,image_keys,published_at,created_at").eq("status","published").order("created_at",{ascending:false}).limit(200);
   if(result.error)throw result.error;
   const rows=result.data||[];
   items=Array.isArray(rows)?rows.map(x=>({id:String(x.id),type:x.category||'announcement',title:x.title,summary:(x.body||'').slice(0,160),body:x.body||'',images:Array.isArray(x.image_keys)?x.image_keys.filter(v=>typeof v==='string'&&v.trim()):[],createdAt:x.published_at||x.created_at})): [];
