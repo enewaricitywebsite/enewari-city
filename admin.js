@@ -207,8 +207,7 @@ $("postStatusFilter")?.addEventListener("change",applyPostFilters);
 $("postForm")?.elements.image?.addEventListener("change",e=>{
  const file=e.target.files?.[0];if(!file)return;
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){status("postStatus","ፎቶው JPG/PNG/WEBP እና ከ5MB በታች መሆን አለበት።");e.target.value="";return;}
- if(postPreviewObjectUrl)URL.revokeObjectURL(postPreviewObjectUrl);
- postPreviewObjectUrl=URL.createObjectURL(file);showPostImagePreview(postPreviewObjectUrl,file.name);
+ const previewUrl=URL.createObjectURL(file);showPostImagePreview(previewUrl,file.name);postPreviewObjectUrl=previewUrl;
 });
 function resetPostForm(){
  const f=$("postForm");if(!f)return;f.reset();f.elements.postId.value="";f.elements.imageUrl.value="";
