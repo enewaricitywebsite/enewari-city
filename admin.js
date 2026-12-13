@@ -207,9 +207,10 @@ if(oldNoticeForm){const fresh=oldNoticeForm.cloneNode(true);oldNoticeForm.replac
 
 const EKA_JOB_API="https://br-orange-darkness-awm2ak5f-ekajobs.compute.c-12.us-east-1.aws.neon.tech/";
 async function getJobAdminToken(){
- let r=await auth.token();let t=r?.data?.token||r?.token;
- if(!t){const s=await auth.getSession();t=s?.data?.session?.token||s?.data?.session?.access_token||s?.data?.token;}
- if(!t)throw new Error("የአድሚን የደህንነት ቶከን አልተገኘም።");
+ const s=await auth.getSession();
+ const session=s?.data?.session||s?.session||s?.data||{};
+ const t=session.token||session.access_token||s?.data?.token||s?.token;
+ if(!t)throw new Error("የአድሚን የደህንነት ቶከን አልተገኘም። እባክዎ ውጣ ብለው እንደገና ይግቡ።");
  return t;
 }
 async function jobFunction(path,options){
