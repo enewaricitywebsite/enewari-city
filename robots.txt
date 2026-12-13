@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /admin.html
+Allow: /admin.html
 
 Sitemap: https://enewaricitywebsite.github.io/enewari-city/sitemap.xml
