@@ -13,7 +13,7 @@
 <form id="jobPostForm" class="admin-form"><input type="hidden" name="jobPostId"><input type="hidden" name="imageUrl">
 <div class="admin-form-grid"><label>የማስታወቂያ ርዕስ (አማርኛ)<input name="title_am" maxlength="180" required></label><label>Vacancy Title (English)<input name="title_en" maxlength="180" required></label></div>
 <div class="admin-form-grid"><label>ሙሉ የሥራ መረጃ (አማርኛ)<textarea name="body_am" rows="7" maxlength="20000" required></textarea></label><label>Full Vacancy Details (English)<textarea name="body_en" rows="7" maxlength="20000" required></textarea></label></div>
-<div class="admin-form-grid"><label>የማስታወቂያ ፎቶ (JPG/PNG/WEBP፣ ከ5MB በታች)<input name="image" type="file" accept="image/jpeg,image/png,image/webp"></label><label>የማመልከቻ መጨረሻ ቀንና ሰዓት<input name="deadline_at" type="datetime-local" required></label></div>
+<div class="admin-form-grid"><label>የማስታወቂያ ፎቶ (ከስልክ ጋለሪ ወይም ፋይሎች ይምረጡ)<input name="image" type="file" accept="image/*" aria-label="ከጋለሪ ወይም ፋይሎች ፎቶ ይምረጡ"><small class="admin-file-hint">በስልክዎ ላይ ጋለሪ፣ Photos ወይም Files ይከፈታል። JPG፣ PNG ወይም WEBP፣ ከ5MB በታች።</small></label><label>የማመልከቻ መጨረሻ ቀንና ሰዓት<input name="deadline_at" type="datetime-local" required></label></div>
 <label class="admin-inline-check"><input name="is_published" type="checkbox" checked> በዋናው ገጽ ላይ አትም</label>
 <div class="admin-form-actions"><button class="button" type="submit">ማስታወቂያውን አስቀምጥ / አትም</button><button class="button button-outline" type="button" id="jobPostReset">አጽዳ</button></div><p class="admin-status" id="jobPostStatus" role="status"></p></form>
 <div class="admin-panel-heading"><h2>የተለጠፉና ረቂቅ ማስታወቂያዎች</h2></div><div id="jobPostsList" class="admin-record-list"></div>
