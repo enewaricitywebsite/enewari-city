@@ -152,7 +152,7 @@ loadSubmissions=async function(){
 document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>{
  const key=btn.dataset.tab;
  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===btn));
- ["posts","notices","submissions","cards"].forEach(k=>{const panel=$("tab-"+k);if(panel)panel.hidden=k!==key;});
+ ["posts","notices","submissions","cards","jobs"].forEach(k=>{const panel=$("tab-"+k);if(panel)panel.hidden=k!==key;});
  if(key==="cards")loadCards();if(key==="notices")loadMetrics();
 }));
 
@@ -160,7 +160,7 @@ document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click
 // Post editing, notification lifecycle controls and language refresh
 loadPosts=async function(){
  const box=$("postsList");box.innerHTML='<p class="admin-empty">በመጫን ላይ…</p>';
- try{const rows=await api("news_posts?select=id,title,body,category,status,created_at&order=created_at.desc&limit=100");box.innerHTML="";
+ try{const rows=await api("news_posts?select=id,title,body,category,status,image_keys,created_at&order=created_at.desc&limit=100");box.innerHTML="";
  if(!rows.length){box.innerHTML='<p class="admin-empty">ገና ልጥፍ የለም።</p>';return;}
  rows.forEach(x=>{const el=document.createElement("article");el.className="admin-record";el.innerHTML='<h3>'+esc(x.title)+'</h3><small>'+esc(x.category)+' · '+esc(x.status)+' · '+(x.created_at?new Date(x.created_at).toLocaleString(adminLanguage==="en"?"en-US":"am-ET"):"")+'</small><p>'+esc(x.body)+'</p><div class="admin-record-actions"><button type="button" data-edit-post="'+x.id+'">አስተካክል / Edit</button><button data-post-action="publish" data-id="'+x.id+'">አትም / Publish</button><button data-post-action="draft" data-id="'+x.id+'">ረቂቅ / Draft</button><button data-post-action="delete" data-id="'+x.id+'">ሰርዝ / Delete</button></div>';box.appendChild(el);});
  box.__rows=rows;
@@ -169,16 +169,25 @@ loadPosts=async function(){
 $("postsList")?.addEventListener("click",e=>{
  const b=e.target.closest("[data-edit-post]");if(!b)return;
  const x=$("postsList").__rows?.find(r=>String(r.id)===b.dataset.editPost);if(!x)return;
- const f=$("postForm");f.elements.postId.value=x.id;f.elements.title.value=x.title;f.elements.body.value=x.body;f.elements.category.value=x.category;
+ const f=$("postForm");f.elements.postId.value=x.id;f.elements.title.value=x.title;f.elements.body.value=x.body;f.elements.category.value=x.category;f.elements.imageUrl.value=(x.image_keys||[])[0]||"";
  f.scrollIntoView({behavior:"smooth",block:"start"});status("postStatus",adminLanguage==="en"?"Editing selected post":"የተመረጠውን ልጥፍ እያስተካከሉ ነው።",true);
 });
 savePost=async function(publish){
  const f=$("postForm");if(!f.reportValidity())return;
- const image=f.elements.imageUrl.value.trim(),id=f.elements.postId.value;
- const payload={title:f.elements.title.value.trim(),body:f.elements.body.value.trim(),category:f.elements.category.value,image_keys:image?[image]:[],status:publish?"published":"draft",author_email:currentUser.email||null,published_at:publish?new Date().toISOString():null,updated_at:new Date().toISOString()};
- status("postStatus",adminLanguage==="en"?"Saving post…":"ልጥፉ በማስቀመጥ ላይ…",true);
- try{await api(id?"news_posts?id=eq."+encodeURIComponent(id):"news_posts",{method:id?"PATCH":"POST",body:JSON.stringify(payload)});f.reset();f.elements.postId.value="";status("postStatus",adminLanguage==="en"?"Post saved successfully":"ልጥፉ በተሳካ ሁኔታ ተቀምጧል።",true);await loadPosts();}
- catch(e){status("postStatus",e.message);}
+ const id=f.elements.postId.value,button=$("postPublishButton"),file=f.elements.image.files?.[0];
+ if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)){status("postStatus","ፎቶው JPG/PNG/WEBP እና ከ5MB በታች መሆን አለበት።");return;}
+ if(button)button.disabled=true;
+ try{
+  let image=f.elements.imageUrl.value.trim();
+  if(file){status("postStatus",adminLanguage==="en"?"Uploading photo…":"ፎቶውን በመላክ ላይ…",true);const fd=new FormData();fd.append("image",file,file.name);const uploaded=await jobFunction("job-image",{method:"POST",body:fd});image=uploaded.imageUrl||uploaded.url||uploaded.publicUrl||"";if(!image)throw new Error("ፎቶው ተልኳል ግን የፎቶ አድራሻ አልተመለሰም።");}
+  const payload={title:f.elements.title.value.trim(),body:f.elements.body.value.trim(),category:f.elements.category.value,image_keys:image?[image]:[],status:publish?"published":"draft",author_email:currentUser?.email||null,published_at:publish?new Date().toISOString():null,updated_at:new Date().toISOString()};
+  status("postStatus",adminLanguage==="en"?"Saving post…":"ልጥፉን በዳታቤዝ በማስቀመጥ ላይ…",true);
+  await api(id?"news_posts?id=eq."+encodeURIComponent(id):"news_posts",{method:id?"PATCH":"POST",body:JSON.stringify(payload)});
+  f.reset();f.elements.postId.value="";f.elements.imageUrl.value="";
+  status("postStatus",adminLanguage==="en"?(publish?"Post published successfully":"Draft saved successfully"):(publish?"ልጥፉ በተሳካ ሁኔታ ታትሟል።":"ልጥፉ እንደ ረቂቅ ተቀምጧል።"),true);
+  await loadPosts();
+ }catch(e){console.error("EKA post save failed",e);status("postStatus",e.message||"ልጥፉን ማስቀመጥ አልተሳካም።");}
+ finally{if(button)button.disabled=false;}
 };
 loadNotices=async function(){
  const box=$("noticesList");box.innerHTML='<p class="admin-empty">በመጫን ላይ…</p>';
@@ -245,7 +254,7 @@ async function loadJobApplications(){
 }
 $("jobPostForm")?.addEventListener("submit",async e=>{
  e.preventDefault();const f=e.currentTarget;if(!f.reportValidity())return;
- const deadline=new Date(f.elements.deadline_at.value);if(!Number.isFinite(deadline.getTime())||deadline.getTime()<=Date.now()){status("jobPostStatus","የመጨረሻ ቀኑ ወደፊት ያለ ቀን መሆን አለበት።");return;}
+ const titleAm=f.elements.title_am.value.trim(),titleEn=f.elements.title_en.value.trim(),bodyAm=f.elements.body_am.value.trim(),bodyEn=f.elements.body_en.value.trim();if(titleAm.length<2||titleEn.length<2){status("jobPostStatus","የሥራ ርዕሱን በሁለቱም ቋንቋዎች ቢያንስ 2 ቁምፊ ያስገቡ።");return;}if(bodyAm.length<10||bodyEn.length<10){status("jobPostStatus","የሥራ ዝርዝር መረጃው በአማርኛና English ቢያንስ 10 ቁምፊ መሆን አለበት።");return;}const deadline=new Date(f.elements.deadline_at.value);if(!Number.isFinite(deadline.getTime())||deadline.getTime()<=Date.now()){status("jobPostStatus","የመጨረሻ ቀኑ ወደፊት ያለ ቀን መሆን አለበት።");return;}
  const button=f.querySelector('button[type="submit"]');button.disabled=true;status("jobPostStatus","ማስታወቂያው በማስቀመጥ ላይ…",true);
  try{
   let imageUrl=f.elements.imageUrl.value.trim();const file=f.elements.image.files[0];
