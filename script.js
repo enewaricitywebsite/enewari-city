@@ -308,7 +308,7 @@ const initialRoute=location.hash.match(/^#service-(.+)$/);if(initialRoute&&servi
  const lang=document.getElementById('assistantLanguage');let lastReply='',recognition=null;const conversationHistory=[];
  const guides=[
   {keys:['ውሃ','water'],title:'የውሃ አገልግሎት',reply:'የውሃ መቋረጥ፣ የቧንቧ ፍሳሽ፣ የውሃ ጥራት ወይም የሂሳብ ችግር ካለዎት “የውሃ አገልግሎት ቅሬታ” ይምረጡ። አዲስ ግንኙነት ወይም ቆጣሪ ከፈለጉ “የውሃ ማመልከቻ” ይክፈቱ።',en:'For water interruption, leaks, water quality or billing issues, open Water Service Complaint. For a new connection or meter request, open Water Service Application.',id:'water-complaint'},
-  {keys:['መኖሪያ','ነዋሪ','residence','አድራሻ'],title:'የነዋሪነት አገልግሎት',reply:'የነዋሪነት ምዝገባ፣ ማረጋገጫ ወይም መልቀቂያ ለመጠየቅ “የነዋሪነት ምዝገባና መልቀቂያ” ካርድን ይክፈቱ። የሚፈለጉ ሰነዶችን ከቢሮው ያረጋግጡ።',en:'Open Residence Registration & Clearance to request residence registration, certification or clearance. Confirm required documents with the office.',id:'residence'},
+  {keys:['መኖሪያ','ነዋሪ','residence','መኖሪያ ማረጋገጫ'],title:'የነዋሪነት አገልግሎት',reply:'የነዋሪነት ምዝገባ፣ ማረጋገጫ ወይም መልቀቂያ ለመጠየቅ “የነዋሪነት ምዝገባና መልቀቂያ” ካርድን ይክፈቱ። የሚፈለጉ ሰነዶችን ከቢሮው ያረጋግጡ።',en:'Open Residence Registration & Clearance to request residence registration, certification or clearance. Confirm required documents with the office.',id:'residence'},
   {keys:['ልደት','ሞት','ጋብቻ','ኩነት','birth','death','marriage'],title:'ወሳኝ ኩነት ምዝገባ',reply:'የልደት፣ የጋብቻ ወይም የሞት ምዝገባ ለመጠየቅ “ወሳኝ ኩነት ምዝገባ” ካርድን ይክፈቱ። የሚያስፈልጉ ማስረጃዎችና ጊዜ ከሚመለከተው ቢሮ ይረጋገጡ።',en:'Open Vital Events Registration for birth, marriage or death registration. Confirm required evidence and timelines with the responsible office.',id:'vital'},
   {keys:['ቀጠሮ','appointment'],title:'ቀጠሮ ማስያዣ',reply:'“ቀጠሮ ማስያዣ” ካርድን ይክፈቱ፤ የሚፈልጉትን ቢሮ፣ ቀንና ሰዓት ይምረጡ። ቀጠሮው እስኪረጋገጥ ድረስ እንደተያዘ አይቆጥሩት።',en:'Open Appointment Booking, choose the office, date and time. Do not consider the appointment confirmed until the office confirms it.',id:'appointment'},
   {keys:['ቅሬታ','complaint','ችግር','አቤቱታ'],title:'ቅሬታ ማቅረቢያ',reply:'“አጠቃላይ ቅሬታ ማቅረቢያ” ወይም ለውሃ ጉዳይ “የውሃ አገልግሎት ቅሬታ” ይምረጡ። የችግሩን ቦታ፣ ዓይነትና ዝርዝር በግልጽ ይጻፉ።',en:'Choose General Complaint, or Water Service Complaint for water issues. Clearly describe the issue, its location and details.',id:'complaint'},
@@ -316,7 +316,7 @@ const initialRoute=location.hash.match(/^#service-(.+)$/);if(initialRoute&&servi
   {keys:['ካርታ','ቤት','house map'],title:'የቤት ካርታ',reply:'“የቤት ካርታ አገልግሎት” ካርድን ይክፈቱ። የንብረት ወይም ይዞታ ኮድና የአካባቢ መረጃ ያዘጋጁ።',en:'Open House Map Application. Prepare your property or holding code and location details.',id:'housemap'},
   {keys:['ሥራ','ስራ','ሥራ ፈላጊ','job'],title:'የሥራ ፈላጊ ምዝገባ',reply:'“የሥራ ፈላጊ ምዝገባ” ካርድን ይክፈቱ፤ የትምህርት ደረጃዎን፣ የሙያ ዘርፍዎንና የሥራ ልምድዎን ያዘጋጁ።',en:'Open Job Seeker Registration and prepare your education level, profession and work experience.',id:'job'},
   {keys:['ክፍያ','ደረሰኝ','payment','receipt'],title:'ክፍያና ደረሰኝ',reply:'“ክፍያዎችና ደረሰኞች” ካርድን ይክፈቱ። የክፍያ ዓይነትና የደረሰኝ ቁጥር ካለ ያዘጋጁ። የክፍያ መጠንን ከቢሮው ያረጋግጡ።',en:'Open Payments & Receipts. Prepare the payment type and receipt number if available. Confirm fees with the office.',id:'payments'},
-  {keys:['ተቋም','አድራሻ','institution','office'],title:'የተቋማት መመሪያ',reply:'“የተቋማት መመሪያ” ክፍልን ይክፈቱ። የሚፈልጉትን ተቋም ለመፈለግ ይጠቀሙ። የተቋማት ዝርዝርና የስልክ መረጃ በኦፊሴላዊ መረጃ መሞላት አለበት።',en:'Open Institutions Directory to look for an institution. The directory and contact details need to be populated with verified official information.',id:'institutions'}
+  {keys:['ተቋም','ቢሮ','የቢሮ አድራሻ','አድራሻ','institution','office'],title:'የተቋማት መመሪያ',reply:'“የተቋማት መመሪያ” ክፍልን ይክፈቱ። የሚፈልጉትን ተቋም ለመፈለግ ይጠቀሙ። የተቋማት ዝርዝርና የስልክ መረጃ በኦፊሴላዊ መረጃ መሞላት አለበት።',en:'Open Institutions Directory to look for an institution. The directory and contact details need to be populated with verified official information.',id:'institutions'}
  ];
  function addMessage(text,who){const div=document.createElement('div');div.className='assistant-message '+who;div.textContent=text;messages.appendChild(div);messages.scrollTop=messages.scrollHeight;}
  async function answer(q){
@@ -342,10 +342,10 @@ const initialRoute=location.hash.match(/^#service-(.+)$/);if(initialRoute&&servi
     lastReply='';
     status.textContent=english
      ?'The AI service is temporarily unavailable. Please try again later, or ask about water, residence, vital events, appointments, complaints, property, house maps, jobs, payments or institutions.'
-     :'የAI አገልግሎቱ ለጊዜው አይገናኝም። እባክዎ ስለ ውሃ፣ ነዋሪነት፣ ወሳኝ ኩነት፣ ቀጠሮ፣ ቅሬታ፣ ንብረት፣ ቤት ካርታ፣ ሥራ፣ ክፍያ ወይም ተቋማት ይጠይቁ።';
+     :'የAI አገልግሎቱ ለጊዜው አልተገናኘም። እባክዎ በኋላ እንደገና ይሞክሩ፤ ወይም ስለ ውሃ፣ ነዋሪነት፣ ወሳኝ ኩነት፣ ቀጠሮ፣ ቅሬታ፣ ንብረት፣ ቤት ካርታ፣ ሥራ፣ ክፍያ ወይም ተቋማት ይጠይቁ።';
    }
    const diagnostic=String(error&&error.message||error||'Unknown error').slice(0,220);
-   status.textContent += (english?'\\n\\nTechnical detail: ':'\\n\\nየስህተቱ ዝርዝር: ')+diagnostic;
+   console.error('EKA assistant request failed:',diagnostic);
    if(lastReply){conversationHistory.push({role:'user',text:q},{role:'model',text:lastReply});if(conversationHistory.length>12)conversationHistory.splice(0,conversationHistory.length-12);}
    console.error('EKA assistant connection error:',error);
   }
