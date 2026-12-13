@@ -253,6 +253,54 @@ const M={
 "የወንጀል ሪከርድ/የአሻራ ማረጋገጫ አገልግሎት":"Provide criminal-record and fingerprint verification services",
 "የመንገድ ትራፊክ ፍሰትን መቆጣጠርና መጨናነቅን መፍታት":"Manage traffic flow and address congestion",
 "የትራፊክ ሕግ ጥሰቶችን መቆጣጠር፣ አደጋ ሲከሰት የሕይወት አድንና ምርመራ ማከናወን":"Enforce traffic laws and provide rescue and investigation services after accidents"
+,"የአመራርና የተቋማት ቅንጅት ጥያቄዎች":"Leadership and institutional coordination requests",
+"የሕዝብ ቅሬታና አቤቱታ ማቅረብ":"Submit a public complaint or petition",
+"የከተማው ይፋዊ መረጃ መጠየቅ":"Request official city information",
+"የከተማ ፕላንና የመሬት አጠቃቀም ጥያቄ":"Urban planning and land-use requests",
+"የመንገድ፣ ድልድይ፣ ቦይና መብራት ጥገና ጥያቄ":"Road, bridge, drainage and streetlight maintenance requests",
+"የቆሻሻ፣ ፓርክና የከተማ ፅዳት ጉዳዮች":"Waste management, parks and city sanitation",
+"አዲስ የግንባታ ፈቃድ":"New construction permit",
+"የግንባታ ማስፋፊያ፣ ዕድሳት ወይም ማፍረሻ ፈቃድ":"Construction extension, renovation or demolition permit",
+"የዲዛይን ምርመራና የመጠቀሚያ ፈቃድ":"Design review and occupancy permit",
+"የይዞታ ካርታ/ደብተር ማውጣት ወይም ምትክ":"Issue or replace a property map/certificate",
+"የይዞታ ስም ዝውውር":"Property ownership transfer",
+"የይዞታ መከፋፈል፣ መቀላቀልና የወሰን ማስተካከያ":"Property subdivision, consolidation and boundary adjustment",
+"የኢንቨስትመንት ፈቃድ አዲስ/እድሳት/ማሻሻያ":"New, renewed or amended investment permit",
+"የባለሀብት የመሬት ጥያቄ ማስተባበር":"Coordination of investor land requests",
+"የፕሮጀክት ክትትልና የድጋፍ ጥያቄ":"Project monitoring and support requests",
+"የመንግሥት ግዥና ጨረታ መረጃ":"Public procurement and tender information",
+"የተቋማት በጀትና የፋይናንስ ጥያቄዎች":"Institutional budget and finance requests",
+"የክፍያና የንብረት አስተዳደር ጉዳዮች":"Payments and asset-management matters",
+"የመንጃ ፈቃድና የተሽከርካሪ ምዝገባ":"Driving licenses and vehicle registration",
+"የቦሎ ምርመራና የብቃት ማረጋገጫ":"Vehicle inspection and competency certification",
+"የሕዝብ ትራንስፖርት መስመር፣ ታሪፍና ቅሬታ":"Public transport routes, fares and complaints",
+"የመንግሥት ሠራተኛ የሰው ኃይል ጉዳዮች":"Public-sector human-resource matters",
+"የሠራተኛ መብትና ይግባኝ":"Employee rights and appeals",
+"የአገልግሎት አሰጣጥ ደረጃ ጥያቄዎች":"Service-delivery standard inquiries",
+"የሕዝብ ውክልናና የመራጭ ጥያቄዎች":"Public representation and constituent requests",
+"የምክር ቤት ውሳኔና ሕግ መረጃ":"Council decisions and legislative information",
+"የተቋማት ክትትል ጉዳዮች":"Institutional oversight matters",
+"አዲስ የንግድ ፈቃድና ምዝገባ":"New business license and registration",
+"የንግድ ፈቃድ እድሳት/ማሻሻያ/ስረዛ":"Business license renewal, amendment or cancellation",
+"የገበያና የሸማች ቅሬታ":"Market and consumer complaints",
+"የሥራ ፈላጊ ምዝገባና የሥራ ማገናኘት":"Job-seeker registration and job placement",
+"የቴክኒክና ሙያ ሥልጠና":"Technical and vocational training",
+"የኢንተርፕራይዝ ድጋፍና የሥራ ክርክር":"Enterprise support and labor disputes",
+"TIN/VAT ምዝገባና መረጃ ማዘመን":"TIN/VAT registration and record updates",
+"የግብር ክሊራንስና የግብር ክፍያ":"Tax clearance and tax payments",
+"የግብር ግምት፣ ኦዲትና ቅሬታ":"Tax assessment, audit and complaints",
+"የወጣቶች ማዕከልና የበጎ ፈቃድ ፕሮግራም":"Youth centers and volunteer programs",
+"የስፖርት ክለብና ውድድር ድጋፍ":"Sports club and competition support",
+"የባህል ቅርስና ቱሪዝም ጉዳዮች":"Cultural heritage and tourism matters",
+"የሴቶች ማብቃትና የኢኮኖሚ ድጋፍ":"Women's empowerment and economic support",
+"የጥቃት መከላከልና ለተጎጂዎች ድጋፍ":"Violence prevention and survivor support",
+"የሕፃናት ጥበቃና የተጋላጭ ሕፃናት ድጋፍ":"Child protection and support for vulnerable children",
+"አዲስ የውሃ ግንኙነትና ቆጣሪ":"New water connection and meter",
+"የውሃ ቆጣሪ፣ ሂሳብና የደንበኛ ጉዳይ":"Water meter, billing and customer matters",
+"የውሃ መስመር ስብራትና የፍሳሽ አገልግሎት":"Water-line breaks and sewerage services",
+"የወንጀል ሪፖርትና የደህንነት ጥያቄ":"Crime reports and security requests",
+"የወንጀል ምርመራና የአሻራ ማረጋገጫ":"Criminal investigation and fingerprint verification",
+"የትራፊክ ቁጥጥርና የአደጋ ሪፖርት":"Traffic enforcement and accident reports"
 };
 const attrMap={
 "ተቋም ወይም አገልግሎት ፈልግ":"Search institutions or services",
@@ -272,10 +320,10 @@ function translateValue(original,lang){
   .replace(/አስተያየቶች/g,"Comments").replace(/አስተያየት/g,"Comment")
   .replace(/ጎብኚ/g,"Visitor").replace(/ላክ/g,"Send")
   .replace(/ፎቶ/g,"Photo")
-  .replace(/(\\d+)\\s*ተቋማት ተገኝተዋል/g,"$1 institutions found")
-  .replace(/(\\d+)\\s*ተቋማት/g,"$1 institutions")
-  .replace(/(\\d+)\\s*ላይክ/g,"$1 likes")
-  .replace(/(\\d+)\\s*አስተያየት/g,"$1 comments");
+  .replace(/(\d+)\s*ተቋማት ተገኝተዋል/g,"$1 institutions found")
+  .replace(/(\d+)\s*ተቋማት/g,"$1 institutions")
+  .replace(/(\d+)\s*ላይክ/g,"$1 likes")
+  .replace(/(\d+)\s*አስተያየት/g,"$1 comments");
 }
 function skip(el){
  return !!el.closest(".news-post-text,.news-ticker-copy b,.news-photo-viewer figcaption");
