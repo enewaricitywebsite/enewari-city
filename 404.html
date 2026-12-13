@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0757a6">
+<meta name="description" content="የጠየቁት ገጽ አልተገኘም። Page not found — Enewari City Administration.">
+<title>ገጹ አልተገኘም | Page Not Found · EKA</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.error-page{min-height:68vh;display:grid;place-items:center;padding:42px 18px;background:linear-gradient(145deg,#f3f8ff,#fff)}
+.error-card{width:min(100%,680px);padding:clamp(24px,5vw,48px);text-align:center;background:#fff;border:1px solid #dce8f5;border-radius:22px;box-shadow:0 16px 44px #10487912}
+.error-logo{width:92px;height:72px;object-fit:contain;margin:0 auto 14px}
+.error-code{font:bold clamp(58px,14vw,104px)/1 Arial,sans-serif;color:#0757a6;letter-spacing:-5px;margin:10px 0}
+.error-card h1{font-size:clamp(21px,4vw,30px);color:#123f70;margin:12px 0}
+.error-card p{color:#637d97;line-height:1.9;font-size:14px;margin:8px auto 22px;max-width:490px}
+.error-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.error-actions a{min-width:150px;text-decoration:none}
+.error-language{display:flex;justify-content:center;gap:8px;margin-bottom:12px}
+.error-language button{border:1px solid #d6e4f2;background:#fff;color:#0757a6;border-radius:20px;padding:7px 14px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="wrap header-inner"><a class="brand" href="index.html"><img src="assets/eka-logo.jpg" alt="EKA አርማ"><span class="brand-divider"></span><span class="brand-name"><b>የእነዋሪ ከተማ አስተዳደር</b><small>ከንቲባ ቢሮ</small><em>ENEWARI CITY ADMINISTRATION</em></span></a><a class="button button-outline" href="index.html" data-am="ወደ መነሻ" data-en="Home">ወደ መነሻ</a></div></header>
+<main class="error-page">
+<section class="error-card" aria-labelledby="errorTitle">
+<div class="error-language" aria-label="Language"><button type="button" data-lang="am" aria-pressed="true">አማርኛ</button><button type="button" data-lang="en" aria-pressed="false">English</button></div>
+<img class="error-logo" src="assets/eka-logo.jpg" alt="Enewari City Administration logo">
+<div class="error-code" aria-hidden="true">404</div>
+<h1 id="errorTitle" data-am="ይቅርታ፣ የጠየቁት ገጽ አልተገኘም።" data-en="Sorry, the page you requested could not be found.">ይቅርታ፣ የጠየቁት ገጽ አልተገኘም።</h1>
+<p id="errorText" data-am="አገናኙ ተቀይሮ ወይም ገጹ ተንቀሳቅሶ ሊሆን ይችላል። ወደ መነሻ ገጽ ተመልሰው የሚፈልጉትን አገልግሎት ይምረጡ።" data-en="The link may have changed or the page may have moved. Return to the homepage and choose the service you need.">አገናኙ ተቀይሮ ወይም ገጹ ተንቀሳቅሶ ሊሆን ይችላል። ወደ መነሻ ገጽ ተመልሰው የሚፈልጉትን አገልግሎት ይምረጡ።</p>
+<div class="error-actions"><a class="button button-gold" href="index.html" data-am="ወደ መነሻ ገጽ" data-en="Go to Homepage">ወደ መነሻ ገጽ</a><a class="button button-outline" href="index.html#services" data-am="አገልግሎቶችን ይመልከቱ" data-en="Browse Services">አገልግሎቶችን ይመልከቱ</a></div>
+</section>
+</main>
+<footer><div class="copyright">© 2026 Enewari City Administration. All Rights Reserved.</div></footer>
+<script>
+(()=>{const buttons=[...document.querySelectorAll('[data-lang]')],texts=[...document.querySelectorAll('[data-am][data-en]')];function setLanguage(lang){const english=lang==='en';document.documentElement.lang=english?'en':'am';texts.forEach(el=>el.textContent=english?el.dataset.en:el.dataset.am);buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.lang===lang)));document.title=english?'Page Not Found | EKA':'ገጹ አልተገኘም | EKA';}buttons.forEach(btn=>btn.addEventListener('click',()=>setLanguage(btn.dataset.lang)));try{setLanguage(localStorage.getItem('ekaSiteLanguage')==='en'?'en':'am')}catch(_){setLanguage('am')}})();
+</script>
+</body>
+</html>
