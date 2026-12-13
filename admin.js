@@ -197,8 +197,8 @@ loadPosts=async function(){
   rows.forEach(x=>{
    const el=document.createElement("article");el.className="admin-record";el.__postRow=x;
    const images=Array.isArray(x.image_keys)?x.image_keys:[];
-   const image=images.find(v=>typeof v==="string"&&/^https?:\/\//i.test(v));
-   el.innerHTML=(image?'<img class="admin-post-thumb" src="'+esc(image)+'" alt="'+esc(x.title)+'" loading="lazy">':"")+
+   const validImages=images.filter(v=>typeof v==="string"&&/^https?:\/\//i.test(v));
+   el.innerHTML=(validImages.length?'<div class="admin-post-thumbs">'+validImages.map((src,i)=>'<img class="admin-post-thumb" src="'+esc(src)+'" alt="'+esc(x.title)+' '+(i+1)+'" loading="lazy">').join('')+'</div>':"")+
     '<h3>'+esc(x.title)+'</h3><div class="admin-post-meta"><small>'+esc(x.category)+' · '+(x.status==="published"?"ታትሟል":"ረቂቅ")+' · #'+esc(x.id)+'</small></div>'+
     '<p class="admin-post-excerpt">'+esc(x.body)+'</p>'+
     '<div class="admin-record-actions"><button type="button" data-edit-post="'+esc(x.id)+'">አስተካክል / Edit</button><button type="button" data-post-action="publish" data-id="'+esc(x.id)+'">አትም / Publish</button><button type="button" data-post-action="draft" data-id="'+esc(x.id)+'">ረቂቅ / Draft</button><button type="button" data-post-action="delete" data-id="'+esc(x.id)+'">ሰርዝ / Delete</button></div>';
