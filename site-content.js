@@ -22,6 +22,8 @@ const client=createClient(DATABASE_URL,{auth:{allowAnonymous:true}});
    if(icon)icon.textContent=item.icon||"▦";
    card.style.order=String(item.sort_order||0);
   });
+  const recruitmentCard=document.querySelector("[data-recruitment-card]");
+  if(recruitmentCard)recruitmentCard.style.order=String(rows.reduce((max,item)=>Math.max(max,Number(item.sort_order)||0),0)+1);
   document.querySelectorAll(".quick-links [data-open]").forEach(link=>{
    const item=byKey.get(link.dataset.open);
    if(item&&!item.is_active){link.hidden=true;link.style.display="none";}
