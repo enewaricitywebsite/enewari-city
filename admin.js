@@ -158,15 +158,20 @@ document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click
 
 
 // Post editing, notification lifecycle controls and language refresh
-let postPreviewObjectUrl=null;
+let postPreviewObjectUrls=[];
 function showPostImagePreview(url,label){
  const box=$("postImagePreview");if(!box)return;
  box.replaceChildren();
- if(postPreviewObjectUrl){URL.revokeObjectURL(postPreviewObjectUrl);postPreviewObjectUrl=null;}
- if(!url){box.hidden=true;return;}
- const img=document.createElement("img");img.src=url;img.alt=label||"የልጥፍ ፎቶ";img.loading="lazy";
- const caption=document.createElement("span");caption.textContent=label||"የተመረጠ ፎቶ";
- box.append(img,caption);box.hidden=false;
+ postPreviewObjectUrls.forEach(u=>URL.revokeObjectURL(u));postPreviewObjectUrls=[];
+ const urls=Array.isArray(url)?url:(url?[url]:[]);
+ if(!urls.length){box.hidden=true;return;}
+ urls.forEach((item,index)=>{
+  const img=document.createElement("img");img.src=item;img.alt=(label||"የልጥፍ ፎቶ")+" "+(index+1);img.loading="lazy";
+  if(String(item).startsWith("blob:"))postPreviewObjectUrls.push(item);
+  box.append(img);
+ });
+ const caption=document.createElement("span");caption.textContent=label||("የተመረጡ ፎቶዎች: "+urls.length);
+ box.append(caption);box.hidden=false;
 }
 function applyPostFilters(){
  const box=$("postsList");if(!box)return;
@@ -205,9 +210,11 @@ loadPosts=async function(){
 $("postSearch")?.addEventListener("input",applyPostFilters);
 $("postStatusFilter")?.addEventListener("change",applyPostFilters);
 $("postForm")?.elements.image?.addEventListener("change",e=>{
- const file=e.target.files?.[0];if(!file)return;
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){status("postStatus","ፎቶው JPG/PNG/WEBP እና ከ5MB በታች መሆን አለበት።");e.target.value="";return;}
- const previewUrl=URL.createObjectURL(file);showPostImagePreview(previewUrl,file.name);postPreviewObjectUrl=previewUrl;
+ const files=Array.from(e.target.files||[]);
+ if(files.length>5){status("postStatus","እስከ 5 ፎቶ ብቻ ይምረጡ።");e.target.value="";showPostImagePreview("","");return;}
+ const invalid=files.find(file=>!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024);
+ if(invalid){status("postStatus","እያንዳንዱ ፎቶ JPG/PNG/WEBP እና ከ5MB በታች መሆን አለበት።");e.target.value="";showPostImagePreview("","");return;}
+ showPostImagePreview(files.map(file=>URL.createObjectURL(file)),files.length+" ፎቶ ተመርጠዋል");
 });
 function resetPostForm(){
  const f=$("postForm");if(!f)return;f.reset();f.elements.postId.value="";f.elements.imageUrl.value="";
@@ -221,27 +228,30 @@ $("postsList")?.addEventListener("click",e=>{
  const b=e.target.closest("[data-edit-post]");if(!b)return;
  const x=$("postsList").__rows?.find(r=>String(r.id)===b.dataset.editPost);if(!x)return;
  const f=$("postForm");f.elements.postId.value=x.id;f.elements.title.value=x.title;f.elements.body.value=x.body;f.elements.category.value=x.category;
- f.elements.image.value="";const image=(x.image_keys||[]).find(v=>typeof v==="string")||"";
- f.elements.imageUrl.value=image;showPostImagePreview(image,x.title);
+ f.elements.image.value="";const images=Array.isArray(x.image_keys)?x.image_keys:[];
+ f.elements.imageUrl.value=JSON.stringify(images);showPostImagePreview(images,x.title);
  f.scrollIntoView({behavior:"smooth",block:"start"});
  status("postStatus",adminLanguage==="en"?"Editing selected post":"የተመረጠውን ልጥፍ እያስተካከሉ ነው።",true);
 });
 savePost=async function(publish){
  const f=$("postForm");if(!f.reportValidity())return;
- const id=f.elements.postId.value,button=$("postPublishButton"),draft=$("saveDraftButton"),file=f.elements.image.files?.[0];
- if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)){status("postStatus","ፎቶው JPG/PNG/WEBP እና ከ5MB በታች መሆን አለበት።");return;}
+ const id=f.elements.postId.value,button=$("postPublishButton"),draft=$("saveDraftButton"),files=Array.from(f.elements.image.files||[]);
+ if(files.length>5||files.some(file=>!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)){status("postStatus","እስከ 5 ፎቶ ይምረጡ፤ እያንዳንዱ JPG/PNG/WEBP እና ከ5MB በታች ይሁን።");return;}
  if(button)button.disabled=true;if(draft)draft.disabled=true;
  try{
-  let image=f.elements.imageUrl.value.trim();
-  if(file){
-   status("postStatus",adminLanguage==="en"?"Uploading photo to public news storage…":"ፎቶውን ወደ የዜና ፎቶ ማከማቻ በመላክ ላይ…",true);
+  let images=[];
+  try{const previous=JSON.parse(f.elements.imageUrl.value||"[]");if(Array.isArray(previous))images=previous.filter(v=>typeof v==="string"&&/^https?:\/\//i.test(v));else if(typeof previous==="string"&&/^https?:\/\//i.test(previous))images=[previous];}catch{const previous=f.elements.imageUrl.value.trim();if(/^https?:\/\//i.test(previous))images=[previous];}
+  for(let index=0;index<files.length;index++){
+   const file=files[index];
+   status("postStatus",adminLanguage==="en"?("Uploading photo "+(index+1)+" of "+files.length+"…"):("ፎቶ "+(index+1)+" / "+files.length+" በመላክ ላይ…"),true);
    const fd=new FormData();fd.append("image",file,file.name);
    const uploaded=await jobFunction("job-image",{method:"POST",body:fd});
-   image=uploaded.imageUrl||uploaded.url||uploaded.publicUrl||"";
-   if(!image||!/^https?:\/\//i.test(image))throw new Error(uploaded.error||"የፎቶ ማከማቻ ትክክለኛ የምስል አድራሻ አልመለሰም።");
+   const image=uploaded.imageUrl||uploaded.url||uploaded.publicUrl||"";
+   if(!image||!/^https?:\/\//i.test(image))throw new Error(uploaded.error||("ፎቶ "+(index+1)+" ማስቀመጥ አልተሳካም።"));
+   images.push(image);
   }
   const now=new Date().toISOString();
-  const payload={title:f.elements.title.value.trim(),body:f.elements.body.value.trim(),category:f.elements.category.value,image_keys:image?[image]:[],status:publish?"published":"draft",author_email:currentUser?.email||null,published_at:publish?now:null,updated_at:now};
+  const payload={title:f.elements.title.value.trim(),body:f.elements.body.value.trim(),category:f.elements.category.value,image_keys:images,status:publish?"published":"draft",author_email:currentUser?.email||null,published_at:publish?now:null,updated_at:now};
   status("postStatus",adminLanguage==="en"?"Saving post…":"ልጥፉን በዳታቤዝ በማስቀመጥ ላይ…",true);
   const saved=await api(id?"news_posts?id=eq."+encodeURIComponent(id):"news_posts",{method:id?"PATCH":"POST",body:JSON.stringify(payload)});
   if(!saved.length)throw new Error("ዳታቤዙ ልጥፉን አልመለሰም። የአድሚን ፈቃድዎን ያረጋግጡ።");
