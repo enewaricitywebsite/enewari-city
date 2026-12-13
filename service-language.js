@@ -110,8 +110,7 @@ const textMap={
 "ማስገባቱ አልተሳካም።":"Submission failed.",
 "ደረሰኙ ከEKA ቁጥር":"Receipt received for EKA reference",
 "ጋር ተቀብለናል። ክፍያው በቢሮው እስኪረጋገጥ ይጠብቁ።":"has been received. Please wait for the office to verify the payment.",
-"ማስገባት አልተሳካም፦":"Submission failed:"
-
+"ማስገባት አልተሳካም፦":"Submission failed:",
 "የሚፈልጉት ተቋም":"Institution","የጥያቄው ዓይነት":"Request Type","የኩነት ዓይነት":"Event Type","የኩነቱ ቀን":"Event Date",
 "የሚፈልጉት ቢሮ/ተቋም":"Office or Institution","የቀጠሮ ቀን":"Appointment Date","የቀጠሮ ሰዓት":"Appointment Time",
 "የክፍያ ዓይነት":"Payment Type","የደረሰኝ ቁጥር":"Receipt Number","የቤት/ይዞታ ኮድ":"House/Property Code",
