@@ -300,7 +300,7 @@ Object.assign(adminTranslations,{
 });
 if(typeof applyAdminLanguage==="function")applyAdminLanguage(adminLanguage);
 
-const EKA_AI_URL="https://br-orange-darkness-awm2ak5f-ekaassistant.compute.c-12.us-east-1.aws.neon.tech/";
+const EKA_AI_URL="https://script.google.com/macros/s/AKfycbxg1oVaq5-VtzoWP3pj3_HRVheA9Qk9pnWEk2OWkaW30eSQewwDm8B_MCZFUurx8Hw6fQ/exec";
 let ekaAIHistory=[],ekaAISending=false;
 function appendAIMessage(role,content){
  const box=$("aiMessages");if(!box)return;
@@ -319,25 +319,21 @@ async function loadAIMessages(){
   $("aiStatus").textContent="ውይይቱ ተቀምጧል።";
  }catch(e){box.textContent=e.message||"የAI ውይይት ታሪክ መጫን አልተቻለም።";}
 }
-async function getEKAAuthToken(){
- const result=await auth.getSession(),data=result?.data||{},session=data.session||result?.session||data;
- const token=session?.token||session?.accessToken||data.token||data.accessToken;
- if(!token)throw new Error("የመግቢያ ፈቃድ አልተገኘም። እባክዎ ውጡና እንደገና ይግቡ።");
- return token;
-}
 $("aiChatForm")?.addEventListener("submit",async e=>{
  e.preventDefault();if(ekaAISending||!currentUser?.id)return;
  const form=e.currentTarget,input=form.elements.message,content=input.value.trim();if(!content)return;
  ekaAISending=true;const send=$("aiSendButton");if(send)send.disabled=true;input.value="";appendAIMessage("user",content);
  try{
   await api("eka_ai_messages",{method:"POST",body:JSON.stringify({user_id:String(currentUser.id),role:"user",content})});
-  ekaAIHistory.push({role:"user",content});const token=await getEKAAuthToken();
-  const response=await fetch(EKA_AI_URL,{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({messages:ekaAIHistory.slice(-16)})});
-  const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"AI አገልግሎቱ አልተሳካም።");
-  const reply=String(result.reply||"").trim();if(!reply)throw new Error("AI ምላሽ አልተገኘም።");
-  try{await api("eka_ai_messages",{method:"POST",body:JSON.stringify({user_id:String(currentUser.id),role:"assistant",content:reply})});}catch(saveError){console.error("EKA AI history save failed",saveError);}
+  ekaAIHistory.push({role:"user",content});
+  const history=ekaAIHistory.slice(-12).map(x=>({role:x.role==="assistant"?"model":"user",text:x.content}));
+  const response=await fetch(EKA_AI_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({message:content,history})});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  const result=await response.json().catch(()=>({}));
+  const reply=String(result.reply||"").trim();if(!reply)throw new Error(result.error||"AI ምላሽ አልተገኘም።");
+  await api("eka_ai_messages",{method:"POST",body:JSON.stringify({user_id:String(currentUser.id),role:"assistant",content:reply})});
   ekaAIHistory.push({role:"assistant",content:reply});appendAIMessage("assistant",reply);$("aiStatus").textContent="ምላሹ ተቀምጧል።";
- }catch(err){appendAIMessage("assistant","ይቅርታ፦ "+(err.message||"ጥያቄውን ማስኬድ አልተቻለም።"));$("aiStatus").textContent="ስህተት ተፈጥሯል።";}
+ }catch(err){appendAIMessage("assistant","ይቅርታ፦ "+(err.message||"ጥያቄውን ማስኬድ አልተቻለም።"));$("aiStatus").textContent="ስህተት ተፈጥሯል።";console.error("EKA admin AI error:",err);}
  finally{ekaAISending=false;if(send)send.disabled=false;input.focus();}
 });
 $("aiClearButton")?.addEventListener("click",async()=>{
