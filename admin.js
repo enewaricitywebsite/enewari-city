@@ -152,8 +152,8 @@ loadSubmissions=async function(){
 document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>{
  const key=btn.dataset.tab;
  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===btn));
- ["posts","notices","submissions","cards","jobs"].forEach(k=>{const panel=$("tab-"+k);if(panel)panel.hidden=k!==key;});
- if(key==="cards")loadCards();if(key==="notices")loadMetrics();
+ ["posts","notices","submissions","cards","jobs","ai"].forEach(k=>{const panel=$("tab-"+k);if(panel)panel.hidden=k!==key;});
+ if(key==="cards")loadCards();if(key==="notices")loadMetrics();if(key==="ai")loadAIMessages();
 }));
 
 
@@ -299,3 +299,50 @@ Object.assign(adminTranslations,{
  "የማመልከቻ ሁኔታ":"Application Status"
 });
 if(typeof applyAdminLanguage==="function")applyAdminLanguage(adminLanguage);
+
+const EKA_AI_URL="https://br-orange-darkness-awm2ak5f-ekaassistant.compute.c-12.us-east-1.aws.neon.tech/";
+let ekaAIHistory=[],ekaAISending=false;
+function appendAIMessage(role,content){
+ const box=$("aiMessages");if(!box)return;
+ const item=document.createElement("article");item.className="eka-ai-message eka-ai-"+role;
+ const who=document.createElement("b");who.textContent=role==="user"?"እርስዎ":"EKA AI";
+ const body=document.createElement("p");body.textContent=content;item.append(who,body);box.appendChild(item);box.scrollTop=box.scrollHeight;
+}
+async function loadAIMessages(){
+ const box=$("aiMessages");if(!box||!currentUser?.id)return;
+ box.innerHTML='<p class="admin-empty">የAI ውይይት ታሪክ በመጫን ላይ…</p>';
+ try{
+  const rows=await api("eka_ai_messages?select=id,role,content,created_at&user_id=eq."+encodeURIComponent(currentUser.id)+"&order=created_at.asc&limit=100");
+  ekaAIHistory=rows.map(x=>({role:x.role,content:x.content}));box.innerHTML="";
+  if(!rows.length)appendAIMessage("assistant","ሰላም! እኔ የEKA ድረ-ገጽ AI አጋዥ ነኝ። ስለ ድረ-ገጹ አሰራር፣ ኮድ፣ ዳታቤዝ፣ ዜና፣ ቅጥር ወይም የሚታየው ችግር ጠይቁኝ።");
+  else rows.forEach(x=>appendAIMessage(x.role,x.content));
+  $("aiStatus").textContent="ውይይቱ ተቀምጧል።";
+ }catch(e){box.textContent=e.message||"የAI ውይይት ታሪክ መጫን አልተቻለም።";}
+}
+async function getEKAAuthToken(){
+ const result=await auth.getSession(),data=result?.data||{},session=data.session||result?.session||data;
+ const token=session?.token||session?.accessToken||data.token||data.accessToken;
+ if(!token)throw new Error("የመግቢያ ፈቃድ አልተገኘም። እባክዎ ውጡና እንደገና ይግቡ።");
+ return token;
+}
+$("aiChatForm")?.addEventListener("submit",async e=>{
+ e.preventDefault();if(ekaAISending||!currentUser?.id)return;
+ const form=e.currentTarget,input=form.elements.message,content=input.value.trim();if(!content)return;
+ ekaAISending=true;const send=$("aiSendButton");if(send)send.disabled=true;input.value="";appendAIMessage("user",content);
+ try{
+  await api("eka_ai_messages",{method:"POST",body:JSON.stringify({user_id:String(currentUser.id),role:"user",content})});
+  ekaAIHistory.push({role:"user",content});const token=await getEKAAuthToken();
+  const response=await fetch(EKA_AI_URL,{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({messages:ekaAIHistory.slice(-16)})});
+  const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"AI አገልግሎቱ አልተሳካም።");
+  const reply=String(result.reply||"").trim();if(!reply)throw new Error("AI ምላሽ አልተገኘም።");
+  try{await api("eka_ai_messages",{method:"POST",body:JSON.stringify({user_id:String(currentUser.id),role:"assistant",content:reply})});}catch(saveError){console.error("EKA AI history save failed",saveError);}
+  ekaAIHistory.push({role:"assistant",content:reply});appendAIMessage("assistant",reply);$("aiStatus").textContent="ምላሹ ተቀምጧል።";
+ }catch(err){appendAIMessage("assistant","ይቅርታ፦ "+(err.message||"ጥያቄውን ማስኬድ አልተቻለም።"));$("aiStatus").textContent="ስህተት ተፈጥሯል።";}
+ finally{ekaAISending=false;if(send)send.disabled=false;input.focus();}
+});
+$("aiClearButton")?.addEventListener("click",async()=>{
+ if(!currentUser?.id||!confirm("የAI ውይይት ታሪክዎን ሙሉ በሙሉ ማጥፋት ይፈልጋሉ?"))return;
+ try{await api("eka_ai_messages?user_id=eq."+encodeURIComponent(currentUser.id),{method:"DELETE"});ekaAIHistory=[];await loadAIMessages();}
+ catch(e){alert(e.message||"ታሪኩን ማጥፋት አልተቻለም።");}
+});
+Object.assign(adminTranslations,{"የEKA AI አጋዥ":"EKA AI Assistant","የEKA ድረ-ገጽ ስርዓትን ለማስተካከል የሚረዳ የአስተዳዳሪ አጋዥ።":"Your AI assistant for maintaining the EKA website system.","የAI ውይይት ታሪክ አጽዳ":"Clear AI chat history","ውይይቱ በዳታቤዝ ይቀመጣል። AI ምክር ይሰጣል፤ ኮድ በቀጥታ አይቀይርም።":"Chat history is saved in the database. AI provides guidance; it does not directly change code.","ጥያቄዎን እዚህ ይጻፉ…":"Type your question here…","ላክ":"Send"});
