@@ -493,7 +493,7 @@ $("submissionsList")?.addEventListener("click",async e=>{
  const b=e.target.closest("[data-assign-sub]");if(!b)return;
  const id=Number(b.dataset.assignSub),el=b.closest(".admin-record"),selected=el.querySelector("[data-assignee]").value;
  try{
-  const source=await api("user_submissions?select=id,service_key,department_key&id=eq."+id+"&limit=1);
+  const source=await api("user_submissions?select=id,service_key,department_key&id=eq."+id+"&limit=1");
   if(!source.length)throw new Error("ጥያቄው አልተገኘም።");
   const keyMap={"water-complaint":"water","water-application":"water"};
   const department_key=source[0].department_key||keyMap[source[0].service_key]||source[0].service_key;
