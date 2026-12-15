@@ -88,3 +88,45 @@
 
 .admin-image-preview{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px;border:1px dashed var(--admin-line);border-radius:10px;background:#f8fbff}.admin-image-preview[hidden]{display:none}.admin-image-preview img{width:min(220px,100%);max-height:150px;object-fit:contain;border-radius:8px}.admin-post-filters{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.admin-post-filters input,.admin-post-filters select{min-width:180px;flex:1;border:1px solid var(--admin-line);border-radius:9px;padding:10px;font:inherit;background:#fff}.admin-record .admin-post-thumb{width:min(220px,100%);max-height:140px;object-fit:cover;border-radius:9px}.admin-record .admin-post-excerpt{white-space:pre-wrap;overflow-wrap:anywhere}
 .admin-post-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.admin-post-thumbs .admin-post-thumb{width:76px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--admin-line)}.admin-image-preview{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.admin-image-preview img{width:88px;height:88px;object-fit:cover}
+
+/* EKA admin dashboard visual refinement — presentation only */
+.admin-tab-panel{position:relative;overflow:hidden}
+.admin-panel-heading{padding-bottom:12px;border-bottom:1px solid #e8eff7}
+.admin-panel-heading h2{letter-spacing:-.2px}
+.admin-panel-heading p{line-height:1.7}
+.admin-tabs{padding:4px 2px 8px;scrollbar-width:thin;scrollbar-color:#b8cce0 transparent}
+.admin-tabs button{min-height:42px;box-shadow:0 2px 7px #153e6808}
+.admin-tabs button:focus-visible,.admin-record-actions button:focus-visible,.admin-post-filters input:focus-visible,.admin-post-filters select:focus-visible,.admin-filter-label select:focus-visible{outline:3px solid #168bd566;outline-offset:2px}
+.admin-record-list{gap:13px}
+.admin-record{padding:16px;box-shadow:0 3px 12px #153e6808;transition:box-shadow .2s ease,border-color .2s ease}
+.admin-record:hover{border-color:#b9d2e9;box-shadow:0 7px 20px #153e6810}
+.admin-record h3{line-height:1.55;overflow-wrap:anywhere}
+.admin-record small{line-height:1.6}
+.admin-record p{line-height:1.75;overflow-wrap:anywhere}
+.admin-record-actions{margin-top:4px}
+.admin-record-actions button{min-height:40px;padding:9px 14px;border-radius:9px;font-weight:700}
+.admin-post-filters{padding:12px;border:1px solid var(--admin-line);border-radius:12px;background:#f7fbff}
+.admin-post-filters input,.admin-post-filters select{min-height:44px;min-width:min(180px,100%)}
+.admin-image-preview img,.admin-post-thumbs .admin-post-thumb{border:1px solid #dce8f5;box-shadow:0 2px 8px #153e680d}
+.admin-metric-grid article{min-height:104px;align-content:start;transition:transform .2s ease,box-shadow .2s ease}
+.admin-metric-grid article:hover{transform:translateY(-2px);box-shadow:0 7px 18px #153e6810}
+.admin-metrics-updated{line-height:1.7}
+.job-applicant-record{border-left-width:4px}
+.job-applicant-details>div{min-width:0;overflow-wrap:anywhere}
+.eka-ai-messages{scroll-behavior:smooth}
+.eka-ai-message{line-height:1.7}
+.admin-status{line-height:1.65;overflow-wrap:anywhere}
+@media(max-width:650px){
+ .admin-tab-panel{border-radius:14px}
+ .admin-record{padding:13px}
+ .admin-record-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-record-actions button{width:100%;padding:9px 7px;font-size:12px}
+ .admin-post-filters{padding:9px}
+ .admin-post-filters input,.admin-post-filters select{width:100%;min-width:0;flex-basis:100%}
+ .admin-panel-heading{margin-bottom:12px}
+ .admin-metric-grid article{min-height:94px}
+}
+@media(prefers-reduced-motion:reduce){
+ .admin-record,.admin-metric-grid article,.admin-tabs button,.eka-ai-messages{transition:none;scroll-behavior:auto}
+ .admin-record:hover,.admin-metric-grid article:hover{transform:none}
+}
