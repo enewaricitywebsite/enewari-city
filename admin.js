@@ -373,7 +373,7 @@ Object.assign(adminTranslations,{
 });
 if(typeof applyAdminLanguage==="function")applyAdminLanguage(adminLanguage);
 
-const EKA_AI_URL="https://script.google.com/macros/s/AKfycbxg1oVaq5-VtzoWP3pj3_HRVheA9Qk9pnWEk2OWkaW30eSQewwDm8B_MCZFUurx8Hw6fQ/exec";
+const EKA_AI_URL="https://br-orange-darkness-awm2ak5f-ekaapi.compute.c-12.us-east-1.aws.neon.tech/";
 let ekaAIHistory=[],ekaAISending=false;
 function ekaAIStorageKey(){return "ekaAdminAIHistory:"+String(currentUser?.id||"guest");}
 function saveEKAHistory(){
