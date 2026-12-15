@@ -231,3 +231,35 @@ body.service-open .site-header{position:sticky;top:0;z-index:50}
 /* Dedicated recruitment vacancy card */
 .service-card.recruitment-card{display:block;text-decoration:none}
 .service-card.recruitment-card .card-icon{background:linear-gradient(145deg,#fff0c2,#e7f3ff);color:#0757a6}
+
+
+/* EKA finishing polish: accessible focus, touch targets and refined mobile rhythm */
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #f0b914!important;outline-offset:3px!important}
+button,.button,.service-card,.quick-links a,.site-header nav a{-webkit-tap-highlight-color:transparent}
+.button,.back-button,.menu-toggle{min-height:44px}
+.application-form input,.application-form select,.application-form textarea{min-height:44px}
+.service-card{isolation:isolate}
+.service-card:after{z-index:-1}
+.quick-links a:focus-visible,.service-card:focus-visible{outline-offset:-4px!important}
+::selection{background:#cce9ff;color:#06366f}
+@media(max-width:760px){
+ .wrap{width:min(100% - 30px,1280px)}
+ .site-header nav{padding:14px 5%;gap:5px}
+ .site-header nav a{min-height:44px;display:flex;align-items:center}
+ .quick-links{border-radius:0 0 16px 16px}
+ .quick-links a{min-height:82px}
+ .section-heading{margin-bottom:23px}
+ .service-grid{align-items:stretch}
+ .service-card{display:flex;flex-direction:column}
+ .service-card p{flex:1}
+ .card-action{margin-top:auto}
+ .application-form label{gap:7px}
+ .assistant-launcher{min-height:48px;padding:10px 15px}
+ .eka-assistant{right:14px;bottom:14px}
+}
+@media(max-width:390px){
+ .wrap{width:calc(100% - 24px)}
+ .quick-links a{gap:8px;padding:10px}
+ .service-card{min-height:220px}
+}
+@media(prefers-reduced-motion:reduce){.hero-building{animation:none!important;transform:none!important}}
