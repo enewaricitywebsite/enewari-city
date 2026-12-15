@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@neon/neon-js";
 const DATABASE_URL="https://ep-square-haze-awkf06s9.c-12.us-east-1.aws.neon.tech/enewari_city";
+const AUTH_URL="https://ep-square-haze-awkf06s9.neonauth.c-12.us-east-1.aws.neon.tech/enewari_city/auth";
 const client=createClient(DATABASE_URL);
 const auth=client.auth;
 const $=id=>document.getElementById(id);
@@ -143,10 +144,11 @@ loadSubmissions=async function(){
  box.innerHTML='<p class="admin-empty">በመጫን ላይ…</p>';
  try{
   const suffix=filter==="all"?"":"&status=eq."+encodeURIComponent(filter);
-  const rows=await api("user_submissions?select=id,tracking_code,service_key,full_name,phone,email,subject,message,status,admin_reply,created_at&order=created_at.desc&limit=100"+suffix);
+  const rows=await api("user_submissions?select=id,tracking_code,service_key,full_name,phone,email,subject,message,attachment_keys,status,admin_reply,created_at&order=created_at.desc&limit=100"+suffix);
   box.innerHTML="";
   if(!rows.length){box.innerHTML='<p class="admin-empty">በዚህ ሁኔታ ጥያቄ የለም።</p>';return;}
-  rows.forEach(x=>{const el=document.createElement("article");el.className="admin-record";el.innerHTML='<h3>'+esc(x.full_name)+' · '+esc(x.service_key)+'</h3><small>'+esc(x.tracking_code)+' · '+esc(x.phone||x.email||"")+' · '+esc(x.status)+' · '+(x.created_at?new Date(x.created_at).toLocaleString(adminLanguage==="en"?"en-US":"am-ET"):"")+'</small><p>'+esc(x.subject||"")+'<br>'+esc(x.message)+'</p><textarea data-reply="'+x.id+'" placeholder="'+(adminLanguage==="en"?"Write an official response":"የአስተዳደር ምላሽ")+'">'+esc(x.admin_reply||"")+'</textarea><div class="admin-record-actions"><select data-status="'+x.id+'"><option value="received">ተቀብሏል / Received</option><option value="reviewing">በግምገማ ላይ / Reviewing</option><option value="in_progress">በሂደት ላይ / In progress</option><option value="answered">ተመልሷል / Answered</option><option value="closed">ተዘግቷል / Closed</option></select><button data-save-sub="'+x.id+'">'+(adminLanguage==="en"?"Save response":"ምላሹን አስቀምጥ")+'</button></div>';box.appendChild(el);el.querySelector("select").value=x.status;});
+  rows.forEach(x=>{const el=document.createElement("article");el.className="admin-record";const attachments=Array.isArray(x.attachment_keys)&&x.attachment_keys.length?'<p><b>'+(adminLanguage==="en"?"Attachments:":"የተያያዙ ፋይሎች፦")+'</b> '+x.attachment_keys.map(esc).join('፣ ')+'</p>':'';
+  el.innerHTML='<h3>'+esc(x.full_name)+' · '+esc(x.service_key)+'</h3><small>'+esc(x.tracking_code)+' · '+esc(x.phone||x.email||"")+' · '+esc(x.status)+' · '+(x.created_at?new Date(x.created_at).toLocaleString(adminLanguage==="en"?"en-US":"am-ET"):"")+'</small><p>'+esc(x.subject||"")+'<br>'+esc(x.message)+'</p>'+attachments+'<textarea data-reply="'+x.id+'" placeholder="'+(adminLanguage==="en"?"Write an official response":"የአስተዳደር ምላሽ")+'">'+esc(x.admin_reply||"")+'</textarea><div class="admin-record-actions"><select data-status="'+x.id+'"><option value="received">ተቀብሏል / Received</option><option value="reviewing">በግምገማ ላይ / Reviewing</option><option value="in_progress">በሂደት ላይ / In progress</option><option value="answered">ተመልሷል / Answered</option><option value="closed">ተዘግቷል / Closed</option></select><button data-save-sub="'+x.id+'">'+(adminLanguage==="en"?"Save response":"ምላሹን አስቀምጥ")+'</button></div>';box.appendChild(el);el.querySelector("select").value=x.status;});
  }catch(e){box.textContent=e.message;}
 };
 document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>{
