@@ -514,7 +514,7 @@ $("submissionsList")?.addEventListener("click",async e=>{
   const payload={assigned_admin_user_id:selected?Number(selected):null,assigned_by_admin_user_id:currentAdminId,department_key,updated_at:new Date().toISOString()};
   if(existing.length)await api("submission_assignments?submission_id=eq."+id,{method:"PATCH",body:JSON.stringify(payload)});
   else await api("submission_assignments",{method:"POST",body:JSON.stringify({submission_id:id,...payload})});
-  await api("submission_events",{method:"POST",body:JSON.stringify({submission_id:id,actor_admin_user_id:currentAdminId,event_type:selected?"staff_assigned":"staff_unassigned",old_status:null,new_status:null,note:selected?("Assigned to admin #"+selected):"Assignment cleared"})});
+  try{await api("submission_events",{method:"POST",body:JSON.stringify({submission_id:id,actor_admin_user_id:currentAdminId,event_type:selected?"staff_assigned":"staff_unassigned",old_status:null,new_status:null,note:selected?("Assigned to admin #"+selected):"Assignment cleared"})});}catch(logError){console.warn("Assignment history log failed:",logError);}
   b.textContent=adminLanguage==="en"?"Assigned ✓":"ተመድቧል ✓";
  }catch(err){alert(err.message||"የጥያቄ ምደባ አልተሳካም።");}
 });
