@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const GREETING = 'እንኳን ወደ እነዋሪ ከተማ አስተዳደር የዲጂታል አገልግሎት በደህና መጡ።';
-  const TTS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxg1oVaq5-VtzoWP3pj3_HRVheA9Qk9pnWEk2OWkaW30eSQewwDm8B_MCZFUurx8Hw6fQ/exec';
+  const TTS_ENDPOINT = 'https://br-orange-darkness-awm2ak5f-ekaapi.compute.c-12.us-east-1.aws.neon.tech/';
   let audio = null;
   let objectUrl = null;
   let button = null;
