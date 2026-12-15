@@ -480,4 +480,4 @@ $("staffAssignmentsList")?.addEventListener("click",async e=>{
  catch(err){alert(err.message||"ምደባውን ማዘመን አልተሳካም።");}
 });
 $("assignmentDepartment")?.addEventListener("change",()=>{});
-document.querySelectorAll('[data-tab="assignments"]').forEach(btn=>btn.addEventListener("click",loadAssignments));
+
