@@ -58,7 +58,7 @@ async function submitReceipt(e){
  button.disabled=true;status.style.color='#0757a6';status.textContent='ደረሰኙ እየተላከ ነው…';
  try{
   const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');reader.onerror=()=>reject(new Error('ፋይሉን ማንበብ አልተቻለም።'));reader.readAsDataURL(file);});
-  const payload={action:'receipt',applicationId:form.elements.applicationId.value.trim(),paymentMethod:form.elements.paymentMethod.value,transactionId:form.elements.transactionId.value.trim(),fileBase64:base64,mimeType:file.type,fileName:file.name};
+  const payload={action:'receipt',applicationId:form.elements.applicationId.value.trim(),applicationType:form.elements.applicationType?.value||'',applicantName:form.elements.applicantName?.value.trim()||'',phone:form.elements.phone?.value.trim()||'',paymentMethod:form.elements.paymentMethod.value,transactionId:form.elements.transactionId.value.trim(),fileBase64:base64,mimeType:file.type,fileName:file.name};
   const response=await fetch(EKA_RECEIPT_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
   const data=await response.json();
   if(!response.ok||!data.success)throw new Error(data.message||data.error||'ማስገባቱ አልተሳካም።');
