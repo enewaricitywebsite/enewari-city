@@ -69,7 +69,20 @@ $("refreshMetrics")?.addEventListener("click",loadMetrics);
 async function loadNotices(){const box=$("noticesList");box.innerHTML='<p class="admin-empty">በመጫን ላይ…</p>';try{const rows=await api("notifications?select=id,title,body,category,is_published,created_at&order=created_at.desc&limit=40");box.innerHTML="";if(!rows.length){box.innerHTML='<p class="admin-empty">ማሳወቂያ የለም።</p>';return;}rows.forEach(x=>{const el=document.createElement("article");el.className="admin-record";el.innerHTML='<h3>'+esc(x.title)+'</h3><small>'+esc(x.category)+' · '+(x.is_published?"ታትሟል":"ረቂቅ")+'</small><p>'+esc(x.body)+'</p>';box.appendChild(el);});}catch(e){box.textContent=e.message;}}
 $("noticeForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget;if(!f.reportValidity())return;status("noticeStatus","በማስቀመጥ ላይ…",true);try{await api("notifications",{method:"POST",body:JSON.stringify({title:f.elements.title.value.trim(),body:f.elements.body.value.trim(),category:f.elements.category.value,target_url:f.elements.target_url.value.trim()||null,audience:"all",is_published:true,published_at:new Date().toISOString()})});f.reset();status("noticeStatus","ማሳወቂያው ታትሟል።",true);await loadNotices();}catch(err){status("noticeStatus",err.message);}});
 async function loadSubmissions(){const box=$("submissionsList");box.innerHTML='<p class="admin-empty">በመጫን ላይ…</p>';try{const rows=await api("user_submissions?select=id,tracking_code,service_key,full_name,phone,email,subject,message,attachment_keys,status,admin_reply,created_at&order=created_at.desc&limit=100");box.innerHTML="";if(!rows.length){box.innerHTML='<p class="admin-empty">ጥያቄዎች ገና አልተቀበሉም።</p>';return;}rows.forEach(x=>{const el=document.createElement("article");el.className="admin-record";const attachments=Array.isArray(x.attachment_keys)&&x.attachment_keys.length?'<p><b>የተያያዙ ፋይሎች፦</b> '+x.attachment_keys.map(esc).join('፣ ')+'</p>':'';el.innerHTML='<h3>'+esc(x.full_name)+' · '+esc(x.service_key)+'</h3><small>'+esc(x.tracking_code)+' · '+esc(x.phone||x.email||"") +' · '+esc(x.status)+'</small><p>'+esc(x.subject||"")+'<br>'+esc(x.message).replace(/\\n/g,"<br>")+'</p>'+attachments+'<textarea data-reply="'+x.id+'" placeholder="የአስተዳደር ምላሽ">'+esc(x.admin_reply||"")+'</textarea><div class="admin-record-actions"><select data-status="'+x.id+'"><option value="received">ተቀብሏል</option><option value="reviewing">በግምገማ ላይ</option><option value="in_progress">በሂደት ላይ</option><option value="answered">ተመልሷል</option><option value="closed">ተዘግቷል</option></select><button data-save-sub="'+x.id+'">ለውጡን አስቀምጥ</button></div>';box.appendChild(el);el.querySelector("select").value=x.status;});}catch(e){box.textContent=e.message;}}
-$("submissionsList").addEventListener("click",async e=>{const b=e.target.closest("[data-save-sub]");if(!b)return;const id=b.dataset.saveSub,el=b.closest(".admin-record"),reply=el.querySelector("[data-reply]").value,statusValue=el.querySelector("[data-status]").value;try{await api("user_submissions?id=eq."+id,{method:"PATCH",body:JSON.stringify({admin_reply:reply,status:statusValue,updated_at:new Date().toISOString()})});b.textContent="ተቀምጧል ✓";}catch(err){alert(err.message);}});
+$("submissionsList").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-save-sub]");if(!b)return;
+ const id=b.dataset.saveSub,el=b.closest(".admin-record"),reply=el.querySelector("[data-reply]").value,statusValue=el.querySelector("[data-status]").value,oldStatus=el.dataset.oldStatus||statusValue,oldReply=el.dataset.oldReply||"";
+ try{
+  await api("user_submissions?id=eq."+id,{method:"PATCH",body:JSON.stringify({admin_reply:reply,status:statusValue,updated_at:new Date().toISOString()})});
+  if(oldStatus!==statusValue||oldReply!==reply){
+   const eventType=oldStatus!==statusValue?"status_changed":"response_updated";
+   const note=oldReply!==reply?(adminLanguage==="en"?"Official response updated":"የአስተዳደር ምላሽ ተዘምኗል"):null;
+   try{await api("submission_events",{method:"POST",body:JSON.stringify({submission_id:Number(id),actor_admin_user_id:currentAdminId,event_type:eventType,old_status:oldStatus,new_status:statusValue,note})});}
+   catch(logError){console.warn("Submission event log failed:",logError);}
+  }
+  el.dataset.oldStatus=statusValue;el.dataset.oldReply=reply;b.textContent="ተቀምጧል ✓";
+ }catch(err){alert(err.message);}
+});
 (async()=>{try{const r=await auth.getSession();const session=r.data?.session||r.data;if(session?.user)await activate(r.data);}catch(e){console.warn("EKA admin session:",e);}})();
 
 
@@ -152,7 +165,7 @@ loadSubmissions=async function(){
   rows.forEach(x=>{const el=document.createElement("article");el.className="admin-record";const attachments=Array.isArray(x.attachment_keys)&&x.attachment_keys.length?'<p><b>'+(adminLanguage==="en"?"Attachments:":"የተያያዙ ፋይሎች፦")+'</b> '+x.attachment_keys.map(esc).join('፣ ')+'</p>':'';
   const assigned=assignmentMap.get(String(x.id));
   const staffOptions='<option value="">'+(adminLanguage==="en"?"Unassigned":"ገና አልተመደበም")+'</option>'+adminDirectory.filter(a=>a.is_active).map(a=>'<option value="'+a.id+'" '+(String(assigned?.assigned_admin_user_id||"")===String(a.id)?"selected":"")+'">'+esc(a.display_name||a.email)+' · '+esc(a.role)+'</option>').join("");
-  el.innerHTML='<h3>'+esc(x.full_name)+' · '+esc(x.service_key)+'</h3><small>'+esc(x.tracking_code)+' · '+esc(x.phone||x.email||"")+' · '+esc(x.status)+' · '+(x.created_at?new Date(x.created_at).toLocaleString(adminLanguage==="en"?"en-US":"am-ET"):"")+'</small><p>'+esc(x.subject||"")+'<br>'+esc(x.message)+'</p>'+attachments+'<textarea data-reply="'+x.id+'" placeholder="'+(adminLanguage==="en"?"Write an official response":"የአስተዳደር ምላሽ")+'">'+esc(x.admin_reply||"")+'</textarea><div class="admin-record-actions"><select data-status="'+x.id+'"><option value="received">ተቀብሏል / Received</option><option value="reviewing">በግምገማ ላይ / Reviewing</option><option value="in_progress">በሂደት ላይ / In progress</option><option value="answered">ተመልሷል / Answered</option><option value="closed">ተዘግቷል / Closed</option></select><button data-save-sub="'+x.id+'">'+(adminLanguage==="en"?"Save response":"ምላሹን አስቀምጥ")+'</button></div><div class="admin-record-actions"><select data-assignee="'+x.id+'">'+staffOptions+'</select><button type="button" data-assign-sub="'+x.id+'">'+(adminLanguage==="en"?"Assign staff":"ሠራተኛ መድብ")+'</button></div>';box.appendChild(el);el.querySelector("[data-status]").value=x.status;});
+  el.dataset.oldStatus=x.status;el.dataset.oldReply=x.admin_reply||"";el.innerHTML='<h3>'+esc(x.full_name)+' · '+esc(x.service_key)+'</h3><small>'+esc(x.tracking_code)+' · '+esc(x.phone||x.email||"")+' · '+esc(x.status)+' · '+(x.created_at?new Date(x.created_at).toLocaleString(adminLanguage==="en"?"en-US":"am-ET"):"")+'</small><p>'+esc(x.subject||"")+'<br>'+esc(x.message)+'</p>'+attachments+'<textarea data-reply="'+x.id+'" placeholder="'+(adminLanguage==="en"?"Write an official response":"የአስተዳደር ምላሽ")+'">'+esc(x.admin_reply||"")+'</textarea><div class="admin-record-actions"><select data-status="'+x.id+'"><option value="received">ተቀብሏል / Received</option><option value="reviewing">በግምገማ ላይ / Reviewing</option><option value="in_progress">በሂደት ላይ / In progress</option><option value="answered">ተመልሷል / Answered</option><option value="closed">ተዘግቷል / Closed</option></select><button data-save-sub="'+x.id+'">'+(adminLanguage==="en"?"Save response":"ምላሹን አስቀምጥ")+'</button></div><div class="admin-record-actions"><select data-assignee="'+x.id+'">'+staffOptions+'</select><button type="button" data-assign-sub="'+x.id+'">'+(adminLanguage==="en"?"Assign staff":"ሠራተኛ መድብ")+'</button><button type="button" data-sub-history="'+x.id+'">'+(adminLanguage==="en"?"History":"ታሪክ")+'</button></div><div class="submission-history" data-history-box="'+x.id+'" hidden></div>';box.appendChild(el);el.querySelector("[data-status]").value=x.status;});
  }catch(e){box.textContent=e.message;}
 };
 document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>{
@@ -501,6 +514,30 @@ $("submissionsList")?.addEventListener("click",async e=>{
   const payload={assigned_admin_user_id:selected?Number(selected):null,assigned_by_admin_user_id:currentAdminId,department_key,updated_at:new Date().toISOString()};
   if(existing.length)await api("submission_assignments?submission_id=eq."+id,{method:"PATCH",body:JSON.stringify(payload)});
   else await api("submission_assignments",{method:"POST",body:JSON.stringify({submission_id:id,...payload})});
+  await api("submission_events",{method:"POST",body:JSON.stringify({submission_id:id,actor_admin_user_id:currentAdminId,event_type:selected?"staff_assigned":"staff_unassigned",old_status:null,new_status:null,note:selected?("Assigned to admin #"+selected):"Assignment cleared"})});
   b.textContent=adminLanguage==="en"?"Assigned ✓":"ተመድቧል ✓";
  }catch(err){alert(err.message||"የጥያቄ ምደባ አልተሳካም።");}
+});
+
+
+// Citizen submission event history
+
+$("submissionsList")?.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-sub-history]");if(!b)return;
+ const id=Number(b.dataset.subHistory),box=b.closest(".admin-record").querySelector("[data-history-box]");
+ if(!box)return;
+ if(!box.hidden){box.hidden=true;return;}
+ box.hidden=false;box.textContent=adminLanguage==="en"?"Loading history…":"ታሪኩን በመጫን ላይ…";
+ try{
+  const rows=await api("submission_events?select=id,event_type,old_status,new_status,note,created_at&submission_id=eq."+id+"&order=created_at.desc&limit=50");
+  if(!rows.length){box.textContent=adminLanguage==="en"?"No history yet.":"ገና የተመዘገበ ታሪክ የለም።";return;}
+  box.innerHTML="";
+  rows.forEach(row=>{
+   const item=document.createElement("p");
+   const when=row.created_at?new Date(row.created_at).toLocaleString(adminLanguage==="en"?"en-US":"am-ET"):"";
+   const detail=row.event_type==="status_changed"?(row.old_status+" → "+row.new_status):row.event_type==="response_updated"?(adminLanguage==="en"?"Official response updated":"የአስተዳደር ምላሽ ተዘምኗል"):row.event_type==="staff_assigned"?(adminLanguage==="en"?"Staff assigned":"ሠራተኛ ተመድቧል"):row.event_type==="staff_unassigned"?(adminLanguage==="en"?"Staff assignment cleared":"የሠራተኛ ምደባ ተሰርዟል"):row.event_type;
+   item.textContent=when+" · "+detail+(row.note?" · "+row.note:"");
+   box.appendChild(item);
+  });
+ }catch(err){box.textContent=err.message||"ታሪኩን መጫን አልተሳካም።";}
 });
