@@ -158,13 +158,20 @@ loadSubmissions=async function(){
   const suffix=filter==="all"?"":"&status=eq."+encodeURIComponent(filter);
     const rows=await api("user_submissions?select=id,tracking_code,service_key,full_name,phone,email,subject,message,attachment_keys,status,admin_reply,department_key,created_at&order=created_at.desc&limit=100"+suffix);
   await loadAdminDirectory();
-  const assignmentRows=await api("submission_assignments?select=submission_id,assigned_admin_user_id,department_key");
+  const [assignmentRows,staffRows]=await Promise.all([
+   api("submission_assignments?select=submission_id,assigned_admin_user_id,department_key"),
+   api("service_staff_assignments?select=admin_user_id,service_key,department_key,is_active&is_active=eq.true&limit=1000")
+  ]);
   const assignmentMap=new Map(assignmentRows.map(a=>[String(a.submission_id),a]));
   box.innerHTML="";
   if(!rows.length){box.innerHTML='<p class="admin-empty">በዚህ ሁኔታ ጥያቄ የለም።</p>';return;}
   rows.forEach(x=>{const el=document.createElement("article");el.className="admin-record";const attachments=Array.isArray(x.attachment_keys)&&x.attachment_keys.length?'<p><b>'+(adminLanguage==="en"?"Attachments:":"የተያያዙ ፋይሎች፦")+'</b> '+x.attachment_keys.map(esc).join('፣ ')+'</p>':'';
   const assigned=assignmentMap.get(String(x.id));
-  const staffOptions='<option value="">'+(adminLanguage==="en"?"Unassigned":"ገና አልተመደበም")+'</option>'+adminDirectory.filter(a=>a.is_active).map(a=>'<option value="'+a.id+'" '+(String(assigned?.assigned_admin_user_id||"")===String(a.id)?"selected":"")+'">'+esc(a.display_name||a.email)+' · '+esc(a.role)+'</option>').join("");
+  const departmentAliases={"water-complaint":"water","water-application":"water"};
+  const departmentKey=x.department_key||departmentAliases[x.service_key]||x.service_key;
+  const eligibleIds=new Set(staffRows.filter(st=>st.service_key===x.service_key||st.department_key===departmentKey).map(st=>String(st.admin_user_id)));
+  if(assigned?.assigned_admin_user_id)eligibleIds.add(String(assigned.assigned_admin_user_id));
+  const staffOptions='<option value="">'+(adminLanguage==="en"?"Unassigned":"ገና አልተመደበም")+'</option>'+adminDirectory.filter(a=>a.is_active&&eligibleIds.has(String(a.id))).map(a=>'<option value="'+a.id+'" '+(String(assigned?.assigned_admin_user_id||"")===String(a.id)?"selected":"")+'">'+esc(a.display_name||a.email)+' · '+esc(a.role)+'</option>').join("");
   el.dataset.oldStatus=x.status;el.dataset.oldReply=x.admin_reply||"";el.innerHTML='<h3>'+esc(x.full_name)+' · '+esc(x.service_key)+'</h3><small>'+esc(x.tracking_code)+' · '+esc(x.phone||x.email||"")+' · '+esc(x.status)+' · '+(x.created_at?new Date(x.created_at).toLocaleString(adminLanguage==="en"?"en-US":"am-ET"):"")+'</small><p>'+esc(x.subject||"")+'<br>'+esc(x.message)+'</p>'+attachments+'<textarea data-reply="'+x.id+'" placeholder="'+(adminLanguage==="en"?"Write an official response":"የአስተዳደር ምላሽ")+'">'+esc(x.admin_reply||"")+'</textarea><div class="admin-record-actions"><select data-status="'+x.id+'"><option value="received">ተቀብሏል / Received</option><option value="reviewing">በግምገማ ላይ / Reviewing</option><option value="in_progress">በሂደት ላይ / In progress</option><option value="answered">ተመልሷል / Answered</option><option value="closed">ተዘግቷል / Closed</option></select><button data-save-sub="'+x.id+'">'+(adminLanguage==="en"?"Save response":"ምላሹን አስቀምጥ")+'</button></div><div class="admin-record-actions"><select data-assignee="'+x.id+'">'+staffOptions+'</select><button type="button" data-assign-sub="'+x.id+'">'+(adminLanguage==="en"?"Assign staff":"ሠራተኛ መድብ")+'</button><button type="button" data-sub-history="'+x.id+'">'+(adminLanguage==="en"?"History":"ታሪክ")+'</button></div><div class="submission-history" data-history-box="'+x.id+'" hidden></div>';box.appendChild(el);el.querySelector("[data-status]").value=x.status;});
  }catch(e){box.textContent=e.message;}
 };
