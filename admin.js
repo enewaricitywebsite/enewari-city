@@ -548,3 +548,77 @@ $("submissionsList")?.addEventListener("click",async e=>{
   });
  }catch(err){box.textContent=err.message||"ታሪኩን መጫን አልተሳካም።";}
 });
+
+// EKA dual-mode assignment: manual override remains available; this action
+// automatically assigns only open, currently unassigned submissions.
+async function autoAssignOpenSubmissions(){
+ const button=$("autoAssignSubmissions");
+ if(!button)return;
+ if(!["super_admin","admin"].includes(currentRole)){
+  status("autoAssignHelp","ይህን ተግባር ለመጠቀም Admin ወይም Super Admin ፈቃድ ያስፈልጋል።");
+  return;
+ }
+ button.disabled=true;
+ const original=button.textContent;
+ button.textContent=adminLanguage==="en"?"Assigning…":"በመመደብ ላይ…";
+ const help=$("autoAssignHelp");
+ try{
+  const [submissions,assignmentRows,staffRows,admins]=await Promise.all([
+   api("user_submissions?select=id,service_key,department_key,status&order=created_at.asc&limit=1000"),
+   api("submission_assignments?select=submission_id,assigned_admin_user_id,department_key&limit=2000"),
+   api("service_staff_assignments?select=admin_user_id,service_key,department_key,is_active&is_active=eq.true&limit=2000"),
+   loadAdminDirectory()
+  ]);
+  const activeAdmins=new Set(admins.filter(a=>a.is_active).map(a=>String(a.id)));
+  const adminNames=new Map(admins.map(a=>[String(a.id),a.display_name||a.email||("Admin #"+a.id)]));
+  const openStatuses=new Set(["received","reviewing","in_progress"]);
+  const openIds=new Set(submissions.filter(s=>openStatuses.has(s.status)).map(s=>String(s.id)));
+  const assignmentMap=new Map(assignmentRows.map(a=>[String(a.submission_id),a]));
+  const workload=new Map();
+  assignmentRows.forEach(a=>{
+   if(a.assigned_admin_user_id&&openIds.has(String(a.submission_id))){
+    const id=String(a.assigned_admin_user_id);
+    workload.set(id,(workload.get(id)||0)+1);
+   }
+  });
+  const aliases={"water-complaint":"water","water-application":"water"};
+  const pending=submissions.filter(s=>openStatuses.has(s.status)&&!assignmentMap.get(String(s.id))?.assigned_admin_user_id);
+  let assigned=0,skipped=0,failed=0;
+  for(const submission of pending){
+   const departmentKey=submission.department_key||aliases[submission.service_key]||submission.service_key;
+   const eligible=new Map();
+   staffRows.filter(st=>st.is_active&&(st.service_key===submission.service_key||st.department_key===departmentKey)&&activeAdmins.has(String(st.admin_user_id)))
+    .forEach(st=>eligible.set(String(st.admin_user_id),st));
+   const candidates=[...eligible.keys()].sort((a,b)=>(workload.get(a)||0)-(workload.get(b)||0)||Number(a)-Number(b));
+   if(!candidates.length){skipped++;continue;}
+   const chosen=candidates[0];
+   const payload={assigned_admin_user_id:Number(chosen),assigned_by_admin_user_id:currentAdminId,department_key:departmentKey,updated_at:new Date().toISOString()};
+   try{
+    const existing=assignmentMap.get(String(submission.id));
+    if(existing)await api("submission_assignments?submission_id=eq."+submission.id,{method:"PATCH",body:JSON.stringify(payload)});
+    else await api("submission_assignments",{method:"POST",body:JSON.stringify({submission_id:submission.id,...payload})});
+    assignmentMap.set(String(submission.id),{submission_id:submission.id,assigned_admin_user_id:Number(chosen),department_key:departmentKey});
+    workload.set(chosen,(workload.get(chosen)||0)+1);
+    assigned++;
+    try{
+     await api("submission_events",{method:"POST",body:JSON.stringify({
+      submission_id:Number(submission.id),actor_admin_user_id:currentAdminId,
+      event_type:"staff_auto_assigned",old_status:null,new_status:null,
+      note:"Automatic workload-balanced assignment to "+adminNames.get(chosen)
+     })});
+    }catch(logError){console.warn("Automatic assignment history could not be saved:",logError);}
+   }catch(assignError){failed++;console.warn("Automatic assignment failed for submission",submission.id,assignError);}
+  }
+  const summary=adminLanguage==="en"
+   ?("Automatic assignment complete: "+assigned+" assigned, "+skipped+" without eligible staff, "+failed+" failed. Manual reassignment remains available.")
+   :( "ራስ-ሰር ምደባ ተጠናቋል፦ "+assigned+" ተመድበዋል፣ "+skipped+" ተስማሚ ባለሙያ አልተገኘላቸውም፣ "+failed+" አልተሳኩም። በእጅ ማስተካከል አሁንም ይቻላል።");
+  status("autoAssignHelp",summary,failed===0);
+  await loadSubmissions();
+ }catch(error){
+  status("autoAssignHelp",error.message||"ራስ-ሰር ምደባው አልተሳካም።");
+ }finally{
+  button.disabled=false;
+  button.textContent=adminLanguage==="en"?"Auto-assign unassigned requests":"ባለሙያዎችን በራስ-ሰር መድብ";
+ }
+}
+$("autoAssignSubmissions")?.addEventListener("click",autoAssignOpenSubmissions);
