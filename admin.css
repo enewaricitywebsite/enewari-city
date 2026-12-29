@@ -130,3 +130,12 @@
  .admin-record,.admin-metric-grid article,.admin-tabs button,.eka-ai-messages{transition:none;scroll-behavior:auto}
  .admin-record:hover,.admin-metric-grid article:hover{transform:none}
 }
+
+
+/* Login screen: show only the authentication panel until sign-in */
+.admin-wrap:has(> .admin-auth:not([hidden])){max-width:560px;min-height:100vh;box-sizing:border-box;display:grid;align-content:center;padding:28px 18px;margin:0 auto}
+.admin-wrap:has(> .admin-auth:not([hidden])) > .admin-auth{width:100%;max-width:none;box-sizing:border-box;border-radius:18px;padding:clamp(20px,5vw,34px);box-shadow:0 18px 55px #06366f18}
+.admin-wrap:has(> .admin-auth:not([hidden])) > .admin-auth h2{text-align:center;font-size:clamp(22px,4vw,28px)}
+.admin-wrap:has(> .admin-auth:not([hidden])) > .admin-auth .admin-hint{text-align:center;line-height:1.8}
+.admin-wrap:has(> .admin-auth:not([hidden])) > .admin-auth .admin-auth-actions .button{flex:1;min-height:46px}
+@media(max-width:650px){.admin-wrap:has(> .admin-auth:not([hidden])){padding:20px 14px}.admin-wrap:has(> .admin-auth:not([hidden])) > .admin-auth{padding:22px 18px}}
