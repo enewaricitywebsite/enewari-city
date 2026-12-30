@@ -516,7 +516,9 @@ $("submissionsList")?.addEventListener("click",async e=>{
   const source=await api("user_submissions?select=id,service_key,department_key&id=eq."+id+"&limit=1");
   if(!source.length)throw new Error("ጥያቄው አልተገኘም።");
   const keyMap={"water-complaint":"water","water-application":"water"};
-  const department_key=source[0].department_key||keyMap[source[0].service_key]||source[0].service_key;
+  const departmentCandidate=source[0].department_key||keyMap[source[0].service_key]||source[0].service_key;
+  const departmentRows=await api("service_departments?select=department_key&department_key=eq."+encodeURIComponent(departmentCandidate)+"&limit=1");
+  const department_key=departmentRows.length?departmentCandidate:null;
   const existing=await api("submission_assignments?select=submission_id&submission_id=eq."+id+"&limit=1");
   const payload={assigned_admin_user_id:selected?Number(selected):null,assigned_by_admin_user_id:currentAdminId,department_key,updated_at:new Date().toISOString()};
   if(existing.length)await api("submission_assignments?submission_id=eq."+id,{method:"PATCH",body:JSON.stringify(payload)});
@@ -582,10 +584,13 @@ async function autoAssignOpenSubmissions(){
    }
   });
   const aliases={"water-complaint":"water","water-application":"water"};
+  const departments=await api("service_departments?select=department_key");
+  const departmentKeys=new Set(departments.map(d=>d.department_key));
   const pending=submissions.filter(s=>openStatuses.has(s.status)&&!assignmentMap.get(String(s.id))?.assigned_admin_user_id);
   let assigned=0,skipped=0,failed=0;
   for(const submission of pending){
-   const departmentKey=submission.department_key||aliases[submission.service_key]||submission.service_key;
+   const departmentCandidate=submission.department_key||aliases[submission.service_key]||submission.service_key;
+   const departmentKey=departmentKeys.has(departmentCandidate)?departmentCandidate:null;
    const eligible=new Map();
    staffRows.filter(st=>st.is_active&&(st.service_key===submission.service_key||st.department_key===departmentKey)&&activeAdmins.has(String(st.admin_user_id)))
     .forEach(st=>eligible.set(String(st.admin_user_id),st));
