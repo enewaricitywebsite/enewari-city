@@ -163,9 +163,11 @@ loadSubmissions=async function(){
    api("service_staff_assignments?select=admin_user_id,service_key,department_key,is_active&is_active=eq.true&limit=1000")
   ]);
   const assignmentMap=new Map(assignmentRows.map(a=>[String(a.submission_id),a]));
+  const view=$("assignmentView")?.value||"all";
+  const visibleRows=rows.filter(x=>{const assigned=assignmentMap.get(String(x.id))?.assigned_admin_user_id;return view==="mine"?String(assigned||"")===String(currentAdminId||"")&&!!currentAdminId:view==="unassigned"?!assigned:true;});
   box.innerHTML="";
-  if(!rows.length){box.innerHTML='<p class="admin-empty">በዚህ ሁኔታ ጥያቄ የለም።</p>';return;}
-  rows.forEach(x=>{const el=document.createElement("article");el.className="admin-record";const attachments=Array.isArray(x.attachment_keys)&&x.attachment_keys.length?'<p><b>'+(adminLanguage==="en"?"Attachments:":"የተያያዙ ፋይሎች፦")+'</b> '+x.attachment_keys.map(esc).join('፣ ')+'</p>':'';
+  if(!visibleRows.length){box.innerHTML='<p class="admin-empty">በዚህ ሁኔታ ጥያቄ የለም።</p>';return;}
+  visibleRows.forEach(x=>{const el=document.createElement("article");el.className="admin-record";const attachments=Array.isArray(x.attachment_keys)&&x.attachment_keys.length?'<p><b>'+(adminLanguage==="en"?"Attachments:":"የተያያዙ ፋይሎች፦")+'</b> '+x.attachment_keys.map(esc).join('፣ ')+'</p>':'';
   const assigned=assignmentMap.get(String(x.id));
   const departmentAliases={"water-complaint":"water","water-application":"water"};
   const departmentKey=x.department_key||departmentAliases[x.service_key]||x.service_key;
@@ -627,3 +629,5 @@ async function autoAssignOpenSubmissions(){
  }
 }
 $("autoAssignSubmissions")?.addEventListener("click",autoAssignOpenSubmissions);
+
+$("assignmentView")?.addEventListener("change",()=>loadSubmissions());
