@@ -22,6 +22,12 @@ BEGIN
     END
   );
 
+  -- A request may carry a service key without a matching department.
+  -- Keep routing available without violating the department foreign key.
+  IF NOT EXISTS (SELECT 1 FROM public.service_departments d WHERE d.department_key = v_department) THEN
+    v_department := NULL;
+  END IF;
+
   SELECT s.admin_user_id
     INTO v_admin_id
   FROM public.service_staff_assignments s
@@ -29,7 +35,7 @@ BEGIN
     ON a.id = s.admin_user_id
    AND a.is_active = true
   WHERE s.is_active = true
-    AND (s.service_key = NEW.service_key OR s.department_key = v_department)
+    AND (s.service_key = NEW.service_key OR (v_department IS NOT NULL AND s.department_key = v_department))
   GROUP BY s.admin_user_id
   ORDER BY (
     SELECT COUNT(*)
